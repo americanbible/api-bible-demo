@@ -5,8 +5,8 @@ import { Loader } from "lucide-react";
  */
 export default function PageLoader() {
   return (
-    <div className="flex justify-center items-center h-screen w-full">
-      <Loader className="animate-spin" />
+    <div className="flex min-h-[50vh] w-full items-center justify-center text-slate-500">
+      <Loader className="animate-spin" aria-label="Loading" />
     </div>
   );
 }

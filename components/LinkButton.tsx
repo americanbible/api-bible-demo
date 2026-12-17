@@ -1,13 +1,20 @@
-import { SquareArrowOutUpRight } from "lucide-react";
 import Link from "next/link";
 import { ReactNode } from "react";
 
-export type LinkButtonProps = {
+type LinkButtonProps = {
   title: string;
   href: string;
-  external?: boolean;
+  /** `primary` for the one main action on a page */
+  variant?: "primary" | "secondary";
+  /** An icon shown before the title */
   children?: ReactNode;
-  className?: string;
+  /** Replaces the title for screen readers, when the title alone is unclear */
+  ariaLabel?: string;
+};
+
+const variantClasses = {
+  primary: "border-slate-900 bg-slate-900 text-white hover:bg-slate-700",
+  secondary: "border-slate-300 bg-white text-slate-900 hover:bg-slate-100",
 };
 
 /**
@@ -16,19 +23,20 @@ export type LinkButtonProps = {
 export const LinkButton = ({
   title,
   href,
-  external,
+  variant = "secondary",
   children,
-  className,
+  ariaLabel,
 }: LinkButtonProps) => {
   return (
     <Link
       href={href}
+      //Each page calls the API when it renders, so only load it when the link is clicked
       prefetch={false}
-      className={`flex gap-2 items-center justify-center px-4 py-2 bg-[#f1f7fe] hover:bg-[#2563eb] hover:text-white border-[#2563eb] ${className ?? ""}`}
+      aria-label={ariaLabel}
+      className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-3.5 text-sm font-medium whitespace-nowrap ${variantClasses[variant]}`}
     >
       {children}
-      {!!title && <span className="text-md text-nowrap">{title}</span>}
-      {external && <SquareArrowOutUpRight size={12} />}
+      {title}
     </Link>
   );
 };

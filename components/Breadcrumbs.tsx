@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 
@@ -9,29 +8,37 @@ type BreadcrumbsProps = {
 };
 
 /**
- * Simple component for rendering breadcrumbs, allowing users to backtrack as they navigate the site
+ * Renders breadcrumbs, allowing users to backtrack as they navigate the site.
+ * The last item is the current page.
  */
 export const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
   return (
-    <div className="flex items-center flex-wrap gap-1">
-      {items.map(({ title, href }, i) => (
-        <React.Fragment key={title + i}>
-          {!!href ? (
-            <Link
-              href={href}
-              prefetch={false}
-              className="text-sm hover:underline"
-            >
-              {title}
-            </Link>
-          ) : (
-            <p className="text-sm">{title}</p>
-          )}
-          {(i !== items.length - 1 || items.length === 1) && (
-            <ChevronRight size={12} />
-          )}
-        </React.Fragment>
-      ))}
-    </div>
+    <nav aria-label="Breadcrumb">
+      <ol className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-slate-500">
+        {items.map(({ title, href }, i) => {
+          const isCurrent = i === items.length - 1;
+          return (
+            <li key={title + i} className="flex items-center gap-1.5">
+              {isCurrent ? (
+                <span aria-current="page" className="text-slate-900">
+                  {title}
+                </span>
+              ) : href ? (
+                <Link
+                  href={href}
+                  prefetch={false}
+                  className="text-slate-600 hover:text-slate-900 hover:underline"
+                >
+                  {title}
+                </Link>
+              ) : (
+                <span>{title}</span>
+              )}
+              {!isCurrent && <span aria-hidden>/</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
   );
 };

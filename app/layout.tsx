@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { Ubuntu } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Serif } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/NavBar";
+import { SiteHeader } from "@/components/SiteHeader";
 import { Suspense } from "react";
 import PageLoader from "@/components/PageLoader";
 
-const ubuntu = Ubuntu({
+//Each font sets a CSS variable that app/globals.css turns into a Tailwind font family
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jetBrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
+  variable: "--font-jetbrains-mono",
+});
+const notoSerif = Noto_Serif({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-noto-serif",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +33,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Global layout for the application. Renders the Navbar
+ * Global layout for the application. Renders the site header above every page.
  */
 export default function RootLayout({
   children,
@@ -36,16 +43,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${ubuntu.className} min-h-full antialiased w-[100vw] `}
-      suppressHydrationWarning
+      className={`${inter.variable} ${jetBrainsMono.variable} ${notoSerif.variable} antialiased`}
     >
-      <body className="w-full h-full flex flex-col items-center">
-        <div className="max-w-full md:max-w-[800px] flex flex-col border-black border-l-[1px] border-r-[1px] pb-[20vh]">
-          <Suspense fallback={<PageLoader />}>
-            <Navbar />
-            {children}
-          </Suspense>
-        </div>
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
+        <SiteHeader />
+        <main className="mx-auto max-w-[1360px] px-4 pt-6 pb-24 sm:px-8">
+          <Suspense fallback={<PageLoader />}>{children}</Suspense>
+        </main>
       </body>
     </html>
   );

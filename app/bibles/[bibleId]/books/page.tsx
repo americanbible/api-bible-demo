@@ -1,8 +1,9 @@
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { InfoSection } from "@/components/sections/InfoSection";
-import { ListSection } from "@/components/sections/ListSection";
-import Link from "next/link";
-import { Page } from "@/components/Page";
+import { BookListParams } from "@americanbible/api-bible-sdk";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
+import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
@@ -23,70 +24,64 @@ export default async function BooksListPage(props: BooksListPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch full list of books for the given Bible from the `/bibles/{bibleId}/books` endpoint
-  const { data: books } = await client.books.list(bibleId, {
-    includeChapters: true,
-  });
+  const options: BookListParams = { includeChapters: true };
+  const response = await client.books.list(bibleId, options);
+  const books = response.data;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title="Books"
         bible={bible}
+        details={[`${books.length} books`]}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Books",
-            href: `/bibles/${bibleId}/books`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Books" },
         ]}
       />
-      <InfoSection
-        title="Fetching Books of a Bible"
-        url="https://rest.api.bible/v1/bibles/{bibleId}/books"
-        info={
-          <>
-            <p className="mb-2">
-              To fetch a list of books for a Bible, you must send a{" "}
-              <code className="font-bold">GET</code> request to the above API
-              endpoint using the <b>Bible ID</b> of the Bible you would like to
-              fetch. For more information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/books"
-                className="underline"
-              >
-                Books Guide.
-              </Link>
+
+      <ExplorerLayout
+        result={
+          <ResultCard>
+            <ResultList
+              items={books.map((book) => ({
+                title: (
+                  <>
+                    <span className="font-semibold">{book.name}</span> (
+                    {book.id})
+                  </>
+                ),
+                href: `/bibles/${bibleId}/books/${book.id}`,
+                info: `${book.chapters?.length ?? 0} chapters`,
+              }))}
+            />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="List books"
+            request={{
+              sdkMethod: "books.list",
+              path: "/bibles/{bibleId}/books",
+              pathParams: { bibleId },
+              options,
+            }}
+            response={response}
+          >
+            <p>
+              To fetch a list of books for a Bible, send a <code>GET</code>{" "}
+              request to the endpoint above with the <b>Bible ID</b> of the
+              Bible you would like to fetch. For more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/books">Books Guide</a>.
             </p>
-            <p className="text-sm">
-              Tip: Using the <code className="font-bold">include-chapters</code>{" "}
-              query parameter will allow you to fetch every book and chapter for
-              this Bible in a single request.
+            <p>
+              Tip: The <code>include-chapters</code> query parameter fetches
+              every book and chapter for this Bible in a single request.
             </p>
-          </>
+          </RequestPanel>
         }
       />
-      <ListSection
-        title="Books"
-        items={books.map((book) => ({
-          title: (
-            <p>
-              <span className="font-bold">{book.name}</span> ({book.id})
-            </p>
-          ),
-          href: `/bibles/${bibleId}/books/${book.id}`,
-          info: `${book.chapters?.length} chapters`,
-        }))}
-      />
-    </Page>
+    </>
   );
 }

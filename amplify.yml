@@ -3,7 +3,7 @@ frontend:
   phases:
     preBuild:
       commands:
-        - yarn install
+        - npm ci
     build:
       commands:
         - env | grep -e API_BIBLE_API_KEY >> ./.env.production

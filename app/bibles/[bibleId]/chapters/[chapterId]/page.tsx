@@ -1,12 +1,14 @@
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { VerseContentSection } from "@/components/sections/VerseContentSection";
-import { BookText, TextInitial } from "lucide-react";
-import Link from "next/link";
-import { InfoSection } from "@/components/sections/InfoSection";
-import { Page } from "@/components/Page";
-import { client } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { ChapterGetParams } from "@americanbible/api-bible-sdk";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeader } from "@/components/PageHeader";
+import { Pager } from "@/components/Pager";
+import { ResultCard } from "@/components/ResultCard";
+import { ScriptureContent } from "@/components/ScriptureContent";
+import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
+import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
 
@@ -25,97 +27,113 @@ export default async function ChapterPage(props: ChapterPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint
-  const { data: chapter } = await client.chapters.get(bibleId, chapterId, {
+  const options: ChapterGetParams = {
     contentType: "html",
     includeVerseSpans: true,
     includeTitles: true,
     includeNotes: true,
-  });
+  };
+  const response = await orNotFound(
+    client.chapters.get(bibleId, chapterId, options),
+  );
+  const chapter = response.data;
+  //The API returns a copyright notice with each chapter, but the SDK's Chapter type
+  //doesn't declare it, so check that it is text before showing it
+  const copyright =
+    typeof chapter.copyright === "string" ? chapter.copyright : undefined;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title={chapter.reference ?? chapter.id}
         bible={bible}
+        details={[
+          chapter.verseCount !== undefined && `${chapter.verseCount} verses`,
+          chapter.id,
+        ]}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Chapters",
-          },
-          {
-            title: chapter.reference!,
-            href: `/bibles/${bibleId}/chapters/${chapter.id}`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Books", href: `/bibles/${bibleId}/books` },
+          { title: chapter.reference ?? chapter.id },
         ]}
-        actionItems={[
-          {
-            title: "View Verses",
-            href: `/bibles/${bibleId}/chapters/${chapterId}/verses`,
-            children: <TextInitial size={16} />,
-          },
-          //Only link to sections for Bibles that include them
-          ...(hasSections(bibleId)
-            ? [
-                {
-                  title: "View Sections",
-                  href: `/bibles/${bibleId}/chapters/${chapterId}/sections`,
-                  children: <BookText size={16} />,
-                },
-              ]
-            : []),
-        ]}
-      />
-
-      <InfoSection
-        title="Fetching a Single Chapter"
-        url="https://rest.api.bible/v1/bibles/{bibleId}/chapters/{chapterId}"
-        info={
+        actions={
           <>
-            <p className="mb-2">
-              To fetch information for a single chapter, you must send a{" "}
-              <code className="font-bold">GET</code> request to the above API
-              endpoint using the <b>Bible ID</b> and <b>Chapter ID</b> you would
-              like to fetch. For more information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/chapters"
-                className="underline"
-              >
-                Chapters Guide.
-              </Link>
-            </p>
-            <p className="text-sm">
-              Tip: In addition to information about the given chapter, this
-              endpoint will also return all verse content included in that
-              chapter within the <code className="font-bold">content</code>{" "}
-              field. Verse content will be configured based on the given input
-              parameters, see our{" "}
-              <Link
-                href="https://docs.api.bible/guides/verses#verse-content"
-                className="underline"
-              >
-                Verse Content Guide
-              </Link>{" "}
-              for more.
-            </p>
+            <LinkButton
+              title="Verses"
+              href={`/bibles/${bibleId}/chapters/${chapterId}/verses`}
+            />
+            {/* Only link to sections for Bibles that include them */}
+            {hasSections(bibleId) && (
+              <LinkButton
+                title="Sections"
+                href={`/bibles/${bibleId}/chapters/${chapterId}/sections`}
+              />
+            )}
+            <Pager
+              previous={
+                chapter.previous && {
+                  href: `/bibles/${bibleId}/chapters/${chapter.previous.id}`,
+                  label: chapter.previous.id,
+                }
+              }
+              next={
+                chapter.next && {
+                  href: `/bibles/${bibleId}/chapters/${chapter.next.id}`,
+                  label: chapter.next.id,
+                }
+              }
+            />
           </>
         }
       />
 
-      <VerseContentSection
-        linkBase={`/bibles/${bibleId}/chapters`}
-        verseContent={chapter}
-        title={chapter.id}
+      <ExplorerLayout
+        result={
+          <ResultCard
+            caption={
+              <>
+                Rendered from <code>data.content</code> with scripture-styles
+              </>
+            }
+            footer={copyright}
+          >
+            <ScriptureContent content={chapter.content} />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="Get a chapter"
+            request={{
+              sdkMethod: "chapters.get",
+              path: "/bibles/{bibleId}/chapters/{chapterId}",
+              pathParams: { bibleId, chapterId },
+              options,
+            }}
+            response={response}
+          >
+            <p>
+              To fetch a single chapter, send a <code>GET</code> request to the
+              endpoint above with the <b>Bible ID</b> and <b>Chapter ID</b> you
+              would like to fetch. For more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/chapters">
+                Chapters Guide
+              </a>
+              .
+            </p>
+            <p>
+              Tip: Along with information about the chapter, this endpoint
+              returns all of its verse content in the <code>content</code>{" "}
+              field. The query parameters set how that content is formatted; see
+              our{" "}
+              <a href="https://docs.api.bible/guides/verses#verse-content">
+                Verse Content Guide
+              </a>{" "}
+              for more.
+            </p>
+          </RequestPanel>
+        }
       />
-    </Page>
+    </>
   );
 }

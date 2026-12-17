@@ -1,13 +1,13 @@
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { PassageInput } from "./_components/PassageInput";
-import { InfoSection } from "@/components/sections/InfoSection";
-import Link from "next/link";
-import { Page } from "@/components/Page";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { PassageInput } from "./_components/PassageInput";
 
 export const dynamic = "force-static";
 
-type SectionPageProps = {
+type PassagesPageProps = {
   params: Promise<{ bibleId: string }>;
 };
 
@@ -18,69 +18,53 @@ type SectionPageProps = {
  *
  * *Note: There is no corresponding `/passages` endpoint in the API, this is simply a utility page to assist in passage selection.*
  */
-export default async function SectionPage(props: SectionPageProps) {
+export default async function PassagesPage(props: PassagesPageProps) {
   const { bibleId } = await props.params;
 
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title="Find a passage"
         bible={bible}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Passages",
-            href: `/bibles/${bibleId}/passages`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Passages" },
         ]}
       />
 
-      <InfoSection
-        title="Finding Passages"
-        info={
-          <>
-            <p className="mb-2">
-              A passage represents an arbitrary range of verses from the Bible.
-              These ranges are not predefined values, but instead depend on the
-              given input, known as a <b>Passage ID</b>. A <b>Passsage ID</b>{" "}
-              consists of two <b>Verse IDs</b> separated by a{" "}
-              <code className="font-bold">{'"-"'}</code>. For more information,
-              check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/passages"
-                className="underline"
-              >
-                Passages Guide.
-              </Link>
+      <ExplorerLayout
+        requestLabel="How it works"
+        result={
+          <ResultCard>
+            <PassageInput bibleId={bibleId} />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel title="Finding passages">
+            <p>
+              A passage is any range of verses in the Bible. Passages
+              aren&apos;t predefined: each one is named by its <b>Passage ID</b>
+              , which is two <b>Verse IDs</b> joined by a <code>-</code>. For
+              more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/passages">
+                Passages Guide
+              </a>
+              .
             </p>
-            <p className="text-sm">
-              Tip: If you are having trouble building a specific{" "}
-              <b>Passage ID</b>, try{" "}
-              <Link
-                href="https://docs.api.bible/guides/verses#fetching-a-single-verse"
-                className="underline"
-              >
+            <p>
+              Tip: If you are having trouble building a <b>Passage ID</b>, try{" "}
+              <a href="https://docs.api.bible/guides/verses#fetching-a-single-verse">
                 fetching a single verse
-              </Link>{" "}
-              first to ensure the verses you are looking for exist.
+              </a>{" "}
+              first to make sure the verses you want exist.
             </p>
-          </>
+          </RequestPanel>
         }
       />
-      <PassageInput bibleId={bibleId} />
-    </Page>
+    </>
   );
 }

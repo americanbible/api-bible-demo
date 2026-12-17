@@ -1,10 +1,11 @@
-import { Page } from "@/components/Page";
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { InfoSection } from "@/components/sections/InfoSection";
-import { ListSection } from "@/components/sections/ListSection";
+import { BibleListParams } from "@americanbible/api-bible-sdk";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
+import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { demoBibles } from "@/utils/demoBibles";
-import Link from "next/link";
 
 export const dynamic = "force-static";
 
@@ -15,72 +16,65 @@ export const dynamic = "force-static";
  * See our [Bibles Guide](https://docs.api.bible/guides/bibles) for more.
  */
 export default async function BiblesPage() {
-  //Fetch bibles from the `/bibles` endpoint
-  const { data: bibles } = await client.bibles.list({
-    ids: demoBibles.map(({ id }) => id),
-  });
+  //Fetch bibles from the `/bibles` endpoint, limited to the demo's Bibles with `ids`
+  const options: BibleListParams = { ids: demoBibles.map(({ id }) => id) };
+  const response = await client.bibles.list(options);
+  const bibles = response.data;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
         title="Available Bibles"
-        breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-        ]}
-      />
-      <InfoSection
-        title="Fetching Your Available Bibles"
-        url="https://rest.api.bible/v1/bibles"
-        info={
-          <>
-            <p className="mb-2">
-              To fetch your list of available Bibles, you must send a{" "}
-              <code className="font-bold">GET</code> request to the above API
-              endpoint. This will return a list of every Bible you have access
-              to via API.Bible. This includes all Public Domain and Creative
-              Commons versions, as well as any Bibles licensed through a{" "}
-              <b>Pro Plan</b> subscription. For more information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/bibles"
-                className="underline"
-              >
-                Bibles Guide.
-              </Link>
-            </p>
-            <p className="text-sm">
-              Tip: Bible availability via API.Bible depends on your chosen plan.
-              The <b>Starter Plan</b> provides access to Public Domain and
-              Creative Commons versions, while the <b>Pro Plan</b> may include
-              additional licensed translations. See our{" "}
-              <Link href="https://api.bible/bibles" className="underline">
-                Bible Versions Table.
-              </Link>{" "}
-              for more information.
-            </p>
-          </>
-        }
+        details={[`${bibles.length} Bibles`]}
+        breadcrumbs={[{ title: "Bibles" }]}
       />
 
-      <ListSection
-        title="Bibles"
-        items={bibles.map((bible) => ({
-          title: (
+      <ExplorerLayout
+        result={
+          <ResultCard>
+            <ResultList
+              items={bibles.map((bible) => ({
+                title: (
+                  <>
+                    <span className="font-semibold">{bible.name}</span> (
+                    {bible.abbreviation})
+                  </>
+                ),
+                href: `/bibles/${bible.id}`,
+                info: bible.id,
+              }))}
+            />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="List Bibles"
+            //Shown without `ids`, so readers see the request they would make for their
+            //own Bibles rather than the demo's long list of IDs
+            request={{ sdkMethod: "bibles.list", path: "/bibles" }}
+            response={response}
+          >
             <p>
-              <span className="font-bold">{bible.name}</span> (
-              {bible.abbreviation})
+              To fetch your list of available Bibles, send a <code>GET</code>{" "}
+              request to the endpoint above. It returns every Bible you have
+              access to through API.Bible: all Public Domain and Creative
+              Commons versions, and any Bibles licensed through a{" "}
+              <b>Pro Plan</b> subscription. This demo also sends the{" "}
+              <code>ids</code> parameter, left out above, to list only the
+              Bibles it shows. For more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/bibles">Bibles Guide</a>.
             </p>
-          ),
-          href: `/bibles/${bible.id}`,
-          info: bible.id,
-        }))}
+            <p>
+              Tip: Which Bibles you can use depends on your plan. The{" "}
+              <b>Starter Plan</b> provides Public Domain and Creative Commons
+              versions, while the <b>Pro Plan</b> may include more licensed
+              translations. See our{" "}
+              <a href="https://api.bible/bibles">Bible Versions Table</a> for
+              more information.
+            </p>
+          </RequestPanel>
+        }
       />
-    </Page>
+    </>
   );
 }

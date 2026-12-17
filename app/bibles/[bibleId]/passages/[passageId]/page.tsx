@@ -1,12 +1,12 @@
-import { Page } from "@/components/Page";
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { InfoSection } from "@/components/sections/InfoSection";
-import { VerseContentSection } from "@/components/sections/VerseContentSection";
-import { client } from "@/utils/api";
+import { PassageGetParams } from "@americanbible/api-bible-sdk";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
+import { ScriptureContent } from "@/components/ScriptureContent";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
-import { BookText } from "lucide-react";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 
 export const dynamic = "force-static";
 
@@ -25,94 +25,91 @@ export default async function PassagePage(props: PassagePageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single passage from the `/bibles/{bibleId}/passages/{passageId}` endpoint
-  const { data: passage } = await client.passages.get(bibleId, passageId, {
+  const options: PassageGetParams = {
     contentType: "html",
     includeVerseSpans: true,
-  });
-
-  if (!passage) {
-    notFound();
-  }
+  };
+  const response = await orNotFound(
+    client.passages.get(bibleId, passageId, options),
+  );
+  const passage = response.data;
+  const reference = passage.reference ?? passage.id;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title={reference}
         bible={bible}
+        details={[
+          passage.verseCount !== undefined && `${passage.verseCount} verses`,
+          passage.id,
+        ]}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Passages",
-            href: `/bibles/${bibleId}/passages`,
-          },
-          {
-            title: passage.reference!,
-            href: `/bibles/${bibleId}/passages/${passage.id}`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Passages", href: `/bibles/${bibleId}/passages` },
+          { title: reference },
         ]}
-        actionItems={[
-          {
-            title: "Find Another Passage",
-            href: `/bibles/${bibleId}/passages`,
-            children: <BookText size={16} />,
-          },
-        ]}
-      />
-      <InfoSection
-        title="Fetching a Passage"
-        url="https://rest.api.bible/v1/bibles/{bibleId}/passages/{passageId}"
-        info={
-          <>
-            <p className="mb-2">
-              To fetch a passage in Bible, you must send a GET request to the
-              above API endpoint using the appropriate <b>Bible ID</b> and
-              <b>Passage ID</b> you would like to fetch. For more information,
-              check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/passages"
-                className="underline"
-              >
-                Passages Guide.
-              </Link>{" "}
-              While a <b>Passage ID</b> can span both chapters and books, the
-              API will only return the <i>first 200 verses of the result</i>. In
-              this instance, the truncated result will be reflectd in the{" "}
-              <code className="font-bold">id</code> field, which will show the
-              verse range actually returned. This means that large passages may
-              need to be broken up into smaller chunks to successfully fetch
-              them in their entirety from the API.
-            </p>
-            <p className="text-sm">
-              Tip: This endpoint will also return verse content within the{" "}
-              <code className="font-bold">content</code> field. Verse content
-              can be configured based on the given input parameters, see our{" "}
-              <Link
-                href="https://docs.api.bible/guides/verses#verse-content"
-                className="underline"
-              >
-                Verse Content Guide
-              </Link>{" "}
-              for more.
-            </p>
-          </>
+        actions={
+          <LinkButton
+            title="Find another passage"
+            href={`/bibles/${bibleId}/passages`}
+          />
         }
       />
 
-      <VerseContentSection
-        title={passage.id}
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        verseContent={passage as any}
+      <ExplorerLayout
+        result={
+          <ResultCard
+            caption={
+              <>
+                Rendered from <code>data.content</code> with scripture-styles
+              </>
+            }
+            footer={passage.copyright}
+          >
+            <ScriptureContent content={passage.content} />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="Get a passage"
+            request={{
+              sdkMethod: "passages.get",
+              path: "/bibles/{bibleId}/passages/{passageId}",
+              pathParams: { bibleId, passageId },
+              options,
+            }}
+            response={response}
+          >
+            <p>
+              To fetch a passage, send a <code>GET</code> request to the
+              endpoint above with the <b>Bible ID</b> and <b>Passage ID</b> you
+              would like to fetch. For more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/passages">
+                Passages Guide
+              </a>
+              .
+            </p>
+            <p>
+              A <b>Passage ID</b> can span chapters and books, but the API
+              returns only <i>the first 200 verses</i>. When it shortens a
+              passage, the <code>id</code> field shows the range it actually
+              returned, so a large passage may need to be fetched in smaller
+              pieces.
+            </p>
+            <p>
+              Tip: This endpoint also returns verse content in the{" "}
+              <code>content</code> field. The query parameters set how that
+              content is formatted; see our{" "}
+              <a href="https://docs.api.bible/guides/verses#verse-content">
+                Verse Content Guide
+              </a>{" "}
+              for more.
+            </p>
+          </RequestPanel>
+        }
       />
-    </Page>
+    </>
   );
 }

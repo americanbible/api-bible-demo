@@ -1,9 +1,9 @@
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { InfoSection } from "@/components/sections/InfoSection";
-import { ListSection } from "@/components/sections/ListSection";
-import Link from "next/link";
-import { Page } from "@/components/Page";
-import { client } from "@/utils/api";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
+import { ResultList } from "@/components/ResultList";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -25,87 +25,73 @@ export default async function BookSectionsListPage(
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
-  const { data: book } = await client.books.get(bibleId, bookId);
+  const { data: book } = await orNotFound(client.books.get(bibleId, bookId));
   //Fetch full list of sections for the given book from the `/bibles/{bibleId}/books/{bookId}/sections` endpoint
-  const { data: sections } = await client.sections.listForBook(bibleId, bookId);
+  const response = await orNotFound(
+    client.sections.listForBook(bibleId, bookId),
+  );
+  const sections = response.data;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title={`${book.name} sections`}
         bible={bible}
+        details={[`${sections.length} sections`]}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Books",
-            href: `/bibles/${bibleId}/books`,
-          },
-          {
-            title: book.name,
-            href: `/bibles/${bibleId}/books/${bookId}`,
-          },
-
-          {
-            title: "Sections",
-            href: `/bibles/${bibleId}/books/${bookId}/sections`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Books", href: `/bibles/${bibleId}/books` },
+          { title: book.name, href: `/bibles/${bibleId}/books/${bookId}` },
+          { title: "Sections" },
         ]}
       />
-      <InfoSection
-        title="Fetching Sections in a Book"
-        url="https://rest.api.bible/v1/bibles/{bibleId}/books/{bookId}/sections"
-        info={
-          <>
-            <p className="mb-2">
-              To fetch a list of sections for a book of the Bible, you must send
-              a <code className="font-bold">GET</code> request to the above API
-              endpoint using the <b>Bible ID</b> and <b>Book ID</b> you would
-              like to fetch. For more information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/sections"
-                className="underline"
-              >
-                Sections Guide.
-              </Link>
-            </p>
-            <p className="text-sm">
-              Tip: Not every Bible has sections available. You can use the{" "}
-              <code className="font-bold">/books</code> endpoint to check for
-              section data using the{" "}
-              <code className="font-bold">include-chapters-and-sections</code>{" "}
-              query parameter. For more, see our guide on{" "}
-              <Link
-                href="https://docs.api.bible/guides/books#fetching-a-list-of-books-for-a-bible"
-                className="underline"
-              >
-                Fetching a List of Books for a Bible
-              </Link>
+
+      <ExplorerLayout
+        result={
+          <ResultCard>
+            <ResultList
+              items={sections.map((section) => ({
+                title: <span className="font-semibold">{section.title}</span>,
+                href: `/bibles/${bibleId}/sections/${section.id}`,
+                info: `${section.id} · ${section.firstVerseId} – ${section.lastVerseId}`,
+              }))}
+            />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="List sections in a book"
+            request={{
+              sdkMethod: "sections.listForBook",
+              path: "/bibles/{bibleId}/books/{bookId}/sections",
+              pathParams: { bibleId, bookId },
+            }}
+            response={response}
+          >
+            <p>
+              To fetch a list of sections for a book of the Bible, send a{" "}
+              <code>GET</code> request to the endpoint above with the{" "}
+              <b>Bible ID</b> and <b>Book ID</b> you would like to fetch. For
+              more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/sections">
+                Sections Guide
+              </a>
               .
             </p>
-          </>
+            <p>
+              Tip: Not every Bible has sections. The <code>/books</code>{" "}
+              endpoint shows which do, with the{" "}
+              <code>include-chapters-and-sections</code> query parameter. For
+              more, see our guide on{" "}
+              <a href="https://docs.api.bible/guides/books#fetching-a-list-of-books-for-a-bible">
+                Fetching a List of Books for a Bible
+              </a>
+              .
+            </p>
+          </RequestPanel>
         }
       />
-      <ListSection
-        items={sections.map((section) => ({
-          title: (
-            <p>
-              <span className="font-bold">{section.title}</span> ({section.id})
-            </p>
-          ),
-          href: `/bibles/${bibleId}/sections/${section.id}`,
-          info: `${section.firstVerseId} - ${section.lastVerseId}`,
-        }))}
-      />
-    </Page>
+    </>
   );
 }
