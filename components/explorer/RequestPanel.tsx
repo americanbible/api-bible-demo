@@ -7,6 +7,8 @@ import {
   requestUrl,
   sdkSnippet,
 } from "@/utils/apiRequest";
+import { codeColors } from "@/utils/codeColors";
+import { CodeLanguage, highlight } from "@/utils/highlight";
 import { CopyButton } from "./CopyButton";
 import { JsonView } from "./JsonView";
 import { Tab, Tabs } from "./Tabs";
@@ -158,12 +160,12 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     {
       id: "curl",
       label: "cURL",
-      content: <CodeBlock code={curlCommand(request)} />,
+      content: <CodeBlock code={curlCommand(request)} language="shellscript" />,
     },
     {
       id: "sdk",
       label: "JavaScript SDK",
-      content: <CodeBlock code={sdkSnippet(request)} />,
+      content: <CodeBlock code={sdkSnippet(request)} language="javascript" />,
     },
   ];
   if (response !== undefined) {
@@ -186,7 +188,25 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
   );
 };
 
-const CodeBlock = ({ code }: { code: string }) => {
+/**
+ * Code with syntax highlighting, colored on the server
+ */
+const CodeBlock = async ({
+  code,
+  language,
+}: {
+  code: string;
+  language: CodeLanguage;
+}) => {
+  //Highlighting only adds color, so if it fails, show the code in one color
+  const lines = await highlight(code, language).catch(() =>
+    code
+      .split("\n")
+      .map((line) =>
+        line ? [{ content: line, color: codeColors.text, offset: 0 }] : [],
+      ),
+  );
+
   return (
     <div className="relative">
       <CopyButton
@@ -194,8 +214,20 @@ const CodeBlock = ({ code }: { code: string }) => {
         label="Copy code"
         className="absolute top-3 right-3 rounded-md bg-slate-800 px-2 py-1"
       />
-      <pre className="p-5 pr-20 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap wrap-anywhere text-slate-200">
-        <code>{code}</code>
+      <pre className="p-5 pr-20 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap wrap-anywhere">
+        <code>
+          {lines.map((tokens, i) => (
+            <span key={i} className="block">
+              {tokens.map((token, j) => (
+                <span key={j} style={{ color: token.color }}>
+                  {token.content}
+                </span>
+              ))}
+              {/* A space keeps an empty line's height */}
+              {tokens.length === 0 && " "}
+            </span>
+          ))}
+        </code>
       </pre>
     </div>
   );

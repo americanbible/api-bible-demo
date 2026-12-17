@@ -1,12 +1,17 @@
+import { codeColors } from "@/utils/codeColors";
 import { JsonLimits, JsonTokenKind, toJsonLines } from "@/utils/jsonLines";
 
+/**
+ * The same colors as the request's code (see utils/codeColors.ts): keys are colored like
+ * properties, and values keep the text color
+ */
 const tokenColors: Record<JsonTokenKind, string> = {
-  key: "text-blue-300",
-  string: "text-amber-200",
-  number: "text-violet-300",
-  boolean: "text-violet-300",
-  null: "text-violet-300",
-  punctuation: "text-slate-300",
+  key: codeColors.property,
+  string: codeColors.text,
+  number: codeColors.text,
+  boolean: codeColors.text,
+  null: codeColors.text,
+  punctuation: codeColors.text,
 };
 
 const defaultLimits: JsonLimits = { maxArrayItems: 5, maxStringLength: 80 };
@@ -28,12 +33,12 @@ export const JsonView = ({ value, limits = defaultLimits }: JsonViewProps) => {
           <span key={i} className="block">
             {"  ".repeat(depth)}
             {tokens.map(({ kind, text }, j) => (
-              <span key={j} className={tokenColors[kind]}>
+              <span key={j} style={{ color: tokenColors[kind] }}>
                 {text}
               </span>
             ))}
             {note && (
-              <span className="text-slate-400">
+              <span style={{ color: codeColors.comment }}>
                 {tokens.length > 0 && " "}
                 {`// ${note}`}
               </span>
