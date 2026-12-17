@@ -1,5 +1,6 @@
 import { DetailsList } from "@/components/DetailsList";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { FeatureList, TextBibleFeatures } from "@/components/FeatureList";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
@@ -41,6 +42,12 @@ export default async function BiblePage(props: BiblePageProps) {
   //Fetch a single bible from the `/bibles/{bibleId}` endpoint
   const response = await client.bibles.get(bibleId);
   const bible = response.data;
+  //The API returns a `features` object with each Bible, but the SDK's Bible type doesn't
+  //declare it yet, so check that it is an object before reading it
+  const features =
+    typeof bible.features === "object" && bible.features !== null
+      ? (bible.features as TextBibleFeatures)
+      : undefined;
 
   return (
     <>
@@ -65,37 +72,51 @@ export default async function BiblePage(props: BiblePageProps) {
 
       <ExplorerLayout
         result={
-          <ResultCard caption="Selected fields from data">
-            <DetailsList
-              details={[
-                { term: "Name", description: bible.name },
-                { term: "Local name", description: bible.nameLocal },
-                { term: "Abbreviation", description: bible.abbreviation },
-                { term: "Description", description: bible.description },
-                { term: "Language", description: bible.language.name },
-                {
-                  term: "Countries",
-                  description: bible.countries
-                    .map(({ name }) => name)
-                    .join(", "),
-                },
-                {
-                  term: "Type",
-                  description: Object.hasOwn(bibleTypeLabels, bible.type)
-                    ? bibleTypeLabels[bible.type]
-                    : bible.type,
-                },
-                {
-                  term: "Updated",
-                  description: (
-                    <time dateTime={bible.updatedAt}>
-                      {dateFormat.format(new Date(bible.updatedAt))}
-                    </time>
-                  ),
-                },
-              ]}
-            />
-          </ResultCard>
+          <div className="flex flex-col gap-6">
+            <ResultCard caption="Selected fields from data">
+              <DetailsList
+                details={[
+                  { term: "Name", description: bible.name },
+                  { term: "Local name", description: bible.nameLocal },
+                  { term: "Abbreviation", description: bible.abbreviation },
+                  { term: "Description", description: bible.description },
+                  { term: "Language", description: bible.language.name },
+                  {
+                    term: "Countries",
+                    description: bible.countries
+                      .map(({ name }) => name)
+                      .join(", "),
+                  },
+                  {
+                    term: "Type",
+                    description: Object.hasOwn(bibleTypeLabels, bible.type)
+                      ? bibleTypeLabels[bible.type]
+                      : bible.type,
+                  },
+                  {
+                    term: "Updated",
+                    description: (
+                      <time dateTime={bible.updatedAt}>
+                        {dateFormat.format(new Date(bible.updatedAt))}
+                      </time>
+                    ),
+                  },
+                ]}
+              />
+            </ResultCard>
+            {features && (
+              <ResultCard
+                caption={
+                  <>
+                    What the Bible&apos;s content contains, from{" "}
+                    <code>data.features</code>
+                  </>
+                }
+              >
+                <FeatureList features={features} />
+              </ResultCard>
+            )}
+          </div>
         }
         request={
           <RequestPanel
@@ -112,6 +133,11 @@ export default async function BiblePage(props: BiblePageProps) {
               request to the endpoint above with the <b>Bible ID</b> of the
               Bible you would like to fetch. For more information, check out our{" "}
               <a href="https://docs.api.bible/guides/bibles">Bibles Guide</a>.
+            </p>
+            <p>
+              The <code>features</code> object tells you what a Bible contains
+              before you fetch its content, such as footnotes or section
+              headings. A flag the API leaves out is unknown, not false.
             </p>
             <p>
               Tip: If you are having trouble finding the <b>Bible ID</b> of a
