@@ -27,6 +27,14 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 
+/**
+ * A timestamp from the API as a date, or as the API sent it if it isn't a valid date
+ */
+const formatDate = (timestamp: string) => {
+  const date = new Date(timestamp);
+  return Number.isNaN(date.getTime()) ? timestamp : dateFormat.format(date);
+};
+
 type BiblePageProps = {
   params: Promise<{ bibleId: string }>;
 };
@@ -97,7 +105,7 @@ export default async function BiblePage(props: BiblePageProps) {
                     term: "Updated",
                     description: (
                       <time dateTime={bible.updatedAt}>
-                        {dateFormat.format(new Date(bible.updatedAt))}
+                        {formatDate(bible.updatedAt)}
                       </time>
                     ),
                   },
@@ -106,6 +114,7 @@ export default async function BiblePage(props: BiblePageProps) {
             </ResultCard>
             {features && (
               <ResultCard
+                label="Features"
                 caption={
                   <>
                     What the Bible&apos;s content contains, from{" "}

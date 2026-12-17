@@ -198,14 +198,15 @@ const CodeBlock = async ({
   code: string;
   language: CodeLanguage;
 }) => {
-  //Highlighting only adds color, so if it fails, show the code in one color
-  const lines = await highlight(code, language).catch(() =>
-    code
+  //Highlighting only adds color, so if it fails, log why and show the code in one color
+  const lines = await highlight(code, language).catch((error) => {
+    console.error(`Couldn't highlight ${language} code`, error);
+    return code
       .split("\n")
       .map((line) =>
         line ? [{ content: line, color: codeColors.text, offset: 0 }] : [],
-      ),
-  );
+      );
+  });
 
   return (
     <div className="relative">

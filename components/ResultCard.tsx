@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
 
 type ResultCardProps = {
+  /** Names the card for screen readers. Give each card on a page its own name. */
+  label?: string;
   /** Says where the card's content comes from: "From data.content" */
   caption?: ReactNode;
   children: ReactNode;
@@ -11,10 +13,15 @@ type ResultCardProps = {
 /**
  * The white card that holds what a page shows from the API
  */
-export const ResultCard = ({ caption, children, footer }: ResultCardProps) => {
+export const ResultCard = ({
+  label = "Result",
+  caption,
+  children,
+  footer,
+}: ResultCardProps) => {
   return (
     <section
-      aria-label="Result"
+      aria-label={label}
       className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
     >
       {caption && (

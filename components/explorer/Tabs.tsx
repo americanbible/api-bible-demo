@@ -24,12 +24,16 @@ export const Tabs = ({
   listClassName = "",
   tabClassName = "",
 }: TabsProps) => {
-  const [current, setCurrent] = useState(tabs[0].id);
+  const [selected, setSelected] = useState(tabs[0].id);
+  //Falls back to the first tab if the selected one is no longer in the list
+  const current = tabs.some((tab) => tab.id === selected)
+    ? selected
+    : tabs[0].id;
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const idPrefix = useId();
 
   const select = (index: number) => {
-    setCurrent(tabs[index].id);
+    setSelected(tabs[index].id);
     buttons.current[index]?.focus();
   };
 
@@ -66,7 +70,7 @@ export const Tabs = ({
             aria-controls={`${idPrefix}-panel-${tab.id}`}
             aria-selected={tab.id === current}
             tabIndex={tab.id === current ? 0 : -1}
-            onClick={() => setCurrent(tab.id)}
+            onClick={() => setSelected(tab.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={tabClassName}
           >
