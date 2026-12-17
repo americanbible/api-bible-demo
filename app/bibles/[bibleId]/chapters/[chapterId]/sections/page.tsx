@@ -4,7 +4,7 @@ import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -24,7 +24,9 @@ export default async function SectionsListPage(props: SectionsListPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint
-  const { data: chapter } = await client.chapters.get(bibleId, chapterId);
+  const { data: chapter } = await orNotFound(
+    client.chapters.get(bibleId, chapterId),
+  );
   //Fetch full list of sections for the given chapter from the `/bibles/{bibleId}/chapters/{chapterId}/sections` endpoint.
   //It answers 404 for a chapter without sections, which this page shows as an empty list.
   //The chapter request above has already failed if the chapter itself doesn't exist.

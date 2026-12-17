@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -29,7 +29,9 @@ export default async function SectionPage(props: SectionPageProps) {
     contentType: "html",
     includeVerseSpans: true,
   };
-  const response = await client.sections.get(bibleId, sectionId, options);
+  const response = await orNotFound(
+    client.sections.get(bibleId, sectionId, options),
+  );
   const section = response.data;
   const title = section.title ?? section.id;
 

@@ -3,7 +3,7 @@ import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -25,9 +25,11 @@ export default async function BookSectionsListPage(
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
-  const { data: book } = await client.books.get(bibleId, bookId);
+  const { data: book } = await orNotFound(client.books.get(bibleId, bookId));
   //Fetch full list of sections for the given book from the `/bibles/{bibleId}/books/{bookId}/sections` endpoint
-  const response = await client.sections.listForBook(bibleId, bookId);
+  const response = await orNotFound(
+    client.sections.listForBook(bibleId, bookId),
+  );
   const sections = response.data;
 
   return (

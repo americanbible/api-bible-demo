@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -29,7 +29,9 @@ export default async function VersePage(props: VersePageProps) {
     contentType: "html",
     includeVerseSpans: true,
   };
-  const response = await client.verses.get(bibleId, verseId, options);
+  const response = await orNotFound(
+    client.verses.get(bibleId, verseId, options),
+  );
   const verse = response.data;
   const reference = verse.reference ?? verse.id;
 

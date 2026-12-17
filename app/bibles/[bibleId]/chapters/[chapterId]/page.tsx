@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
 import { getDemoBible } from "@/utils/getDemoBible";
 
@@ -33,7 +33,9 @@ export default async function ChapterPage(props: ChapterPageProps) {
     includeTitles: true,
     includeNotes: true,
   };
-  const response = await client.chapters.get(bibleId, chapterId, options);
+  const response = await orNotFound(
+    client.chapters.get(bibleId, chapterId, options),
+  );
   const chapter = response.data;
   //The API returns a copyright notice with each chapter, but the SDK's Chapter type
   //doesn't declare it, so check that it is text before showing it

@@ -5,7 +5,7 @@ import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
 import { getDemoBible } from "@/utils/getDemoBible";
 
@@ -27,7 +27,7 @@ export default async function BookPage(props: BookPageProps) {
   const bible = await getDemoBible(bibleId);
   //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
   const options: BookGetParams = { includeChapters: true };
-  const response = await client.books.get(bibleId, bookId, options);
+  const response = await orNotFound(client.books.get(bibleId, bookId, options));
   const book = response.data;
   const chapterCount = book.chapters?.length ?? 0;
 

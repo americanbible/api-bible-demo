@@ -19,6 +19,15 @@ type SearchResultsPageProps = {
 const PAGE_SIZE = 10;
 
 /**
+ * The zero-based page number from a search page's `?page=` parameter. A missing or
+ * malformed value, such as `?page=abc` or `?page=-1`, means the first page.
+ */
+export function toPageNumber(value: string | string[] | undefined): number {
+  const page = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isSafeInteger(page) && page >= 0 ? page : 0;
+}
+
+/**
  * Componentized search results page. Executes a search and lists all content returned.
  * If a passage is searched, it will display those results properly as well.
  *

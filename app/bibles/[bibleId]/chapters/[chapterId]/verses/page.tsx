@@ -3,7 +3,7 @@ import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -23,9 +23,11 @@ export default async function VersesListPage(props: VersesListPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint
-  const { data: chapter } = await client.chapters.get(bibleId, chapterId);
+  const { data: chapter } = await orNotFound(
+    client.chapters.get(bibleId, chapterId),
+  );
   //Fetch full list of verses for the given chapter from the `/bibles/{bibleId}/chapters/{chapterId}/verses` endpoint
-  const response = await client.verses.list(bibleId, chapterId);
+  const response = await orNotFound(client.verses.list(bibleId, chapterId));
   const verses = response.data;
   const reference = chapter.reference ?? chapter.id;
 

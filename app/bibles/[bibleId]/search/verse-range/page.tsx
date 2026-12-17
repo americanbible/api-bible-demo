@@ -1,8 +1,11 @@
-import { SearchResultsPage } from "../_components/SearchResultsPage";
+import {
+  SearchResultsPage,
+  toPageNumber,
+} from "../_components/SearchResultsPage";
 
 type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
-  searchParams: Promise<{ page: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
 };
 
 /**
@@ -19,7 +22,7 @@ export default async function NameSearchPage({
 
   return SearchResultsPage({
     bibleId,
-    page: Number(page ?? 0),
+    page: toPageNumber(page),
     searchValue: "John 3:16-19",
     searchLink: "verse-range",
   });

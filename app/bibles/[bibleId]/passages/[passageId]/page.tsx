@@ -5,7 +5,7 @@ import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client } from "@/utils/api";
+import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -29,7 +29,9 @@ export default async function PassagePage(props: PassagePageProps) {
     contentType: "html",
     includeVerseSpans: true,
   };
-  const response = await client.passages.get(bibleId, passageId, options);
+  const response = await orNotFound(
+    client.passages.get(bibleId, passageId, options),
+  );
   const passage = response.data;
   const reference = passage.reference ?? passage.id;
 
