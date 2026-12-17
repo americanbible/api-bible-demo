@@ -1,8 +1,8 @@
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { Search } from "lucide-react";
-import { InfoSection } from "@/components/sections/InfoSection";
-import Link from "next/link";
-import { Page } from "@/components/Page";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
+import { ResultList } from "@/components/ResultList";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -10,6 +10,16 @@ export const dynamic = "force-static";
 type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
 };
+
+/**
+ * The example searches this demo can run, each with its own page under `search/`
+ */
+const exampleSearches = [
+  { query: "Aaron", path: "name", kind: "A name" },
+  { query: "l?ve", path: "single-wildcard", kind: "A one-character wildcard" },
+  { query: "wo*d", path: "wildcard", kind: "A wildcard" },
+  { query: "John 3:16-19", path: "verse-range", kind: "A verse range" },
+];
 
 /**
  * Search selection page. Provides a list of preselected search options for the user to test out our search functionality.
@@ -24,76 +34,53 @@ export default async function SearchPage(props: SearchPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
 
-  const values = [
-    ["Aaron", "name"],
-    ["l?ve", "single-wildcard"],
-    ["wo*d", "wildcard"],
-    ["John 3:16-19", "verse-range"],
-  ];
-
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title="Search"
         bible={bible}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Search",
-            href: `/bibles/${bibleId}/search`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Search" },
         ]}
-        actionItems={values.map(([value, href]) => ({
-          title: `Search "${value}"`,
-          href: `/bibles/${bibleId}/search/${href}`,
-          children: <Search size={16} className="mr-1" />,
-        }))}
       />
 
-      <InfoSection
-        title="How To Search"
-        info={
-          <>
-            <p className="mb-2">
-              A search will attempt to match all verses with the list of
-              keywords provided in the query string. You may include either a
-              verse range (i.e. {'"John 3:16-19"'}) a keyword (i.e. {'"love"'}),
-              or a comma-separated list of keywords (i.e. {'"love,world"'}). The
-              order of the keywords does not matter, however{" "}
-              <i>
-                all listed keywords must be present in a verse for it to be
-                considered a match
-              </i>
-              . If a verse range is provided instead of search keywords, the
-              resulting <b>passage</b> will be returned instead. For more
-              information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/search"
-                className="underline"
-              >
-                Search Guide
-              </Link>
-              .
+      <ExplorerLayout
+        requestLabel="How it works"
+        result={
+          <ResultCard caption="Choose an example search">
+            <ResultList
+              items={exampleSearches.map(({ query, path, kind }) => ({
+                title: (
+                  <span className="font-semibold">&ldquo;{query}&rdquo;</span>
+                ),
+                href: `/bibles/${bibleId}/search/${path}`,
+                info: kind,
+              }))}
+            />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel title="How to search">
+            <p>
+              A search matches every verse that contains all of the keywords in
+              its query. A query can be a keyword (&ldquo;love&rdquo;), a
+              comma-separated list of keywords (&ldquo;love,world&rdquo;) or a
+              verse range (&ldquo;John 3:16-19&rdquo;). The order of keywords
+              doesn&apos;t matter, but{" "}
+              <i>every keyword must be in a verse for it to match</i>. A verse
+              range returns that <b>passage</b> instead. For more information,
+              check out our{" "}
+              <a href="https://docs.api.bible/guides/search">Search Guide</a>.
             </p>
-            <p className="text-sm">
-              Tip: Wildcard searches are supported using{" "}
-              <code className="font-bold">*</code> (match any number of
-              characters) or <code className="font-bold">?</code> (match one
-              character).
+            <p>
+              Tip: Wildcard searches are supported using <code>*</code> (match
+              any number of characters) or <code>?</code> (match one character).
             </p>
-          </>
+          </RequestPanel>
         }
       />
-    </Page>
+    </>
   );
 }

@@ -1,10 +1,10 @@
-import { Page } from "@/components/Page";
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { InfoSection } from "@/components/sections/InfoSection";
-import { ListSection } from "@/components/sections/ListSection";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
+import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
-import Link from "next/link";
 
 export const dynamic = "force-static";
 
@@ -25,75 +25,67 @@ export default async function VersesListPage(props: VersesListPageProps) {
   //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint
   const { data: chapter } = await client.chapters.get(bibleId, chapterId);
   //Fetch full list of verses for the given chapter from the `/bibles/{bibleId}/chapters/{chapterId}/verses` endpoint
-  const { data: verses } = await client.verses.list(bibleId, chapterId);
+  const response = await client.verses.list(bibleId, chapterId);
+  const verses = response.data;
+  const reference = chapter.reference ?? chapter.id;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title={`${reference} verses`}
         bible={bible}
+        details={[`${verses.length} verses`]}
         breadcrumbs={[
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
           {
-            title: "Home",
-            href: "/",
+            title: reference,
+            href: `/bibles/${bibleId}/chapters/${chapterId}`,
           },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: chapter.reference!,
-            href: `/bibles/${bibleId}/chapters/${chapter.id}`,
-          },
-          {
-            title: "Verses",
-            href: `/bibles/${bibleId}/chapters/${chapter.id}/verses`,
-          },
+          { title: "Verses" },
         ]}
       />
-      <InfoSection
-        title="Fetching Verses in a Chapter"
-        url="https://rest.api.bible/v1/bibles/{bibleId}/chapters/{chapterId}/verses"
-        info={
-          <>
-            <p className="mb-2">
-              To fetch a list of verses for a chapter of the Bible, you must
-              send a <code className="font-bold">GET</code> request to the above
-              API endpoint using the <b>Bible ID</b> and <b>Chapter ID</b> you
-              would like to fetch. For more information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/verses"
-                className="underline"
-              >
-                Verses Guide.
-              </Link>
+
+      <ExplorerLayout
+        result={
+          <ResultCard>
+            <ResultList
+              items={verses.map((verse) => ({
+                title: <span className="font-semibold">{verse.reference}</span>,
+                href: `/bibles/${bibleId}/verses/${verse.id}`,
+                info: verse.id,
+              }))}
+            />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="List verses in a chapter"
+            request={{
+              sdkMethod: "verses.list",
+              path: "/bibles/{bibleId}/chapters/{chapterId}/verses",
+              pathParams: { bibleId, chapterId },
+            }}
+            response={response}
+          >
+            <p>
+              To fetch a list of verses for a chapter of the Bible, send a{" "}
+              <code>GET</code> request to the endpoint above with the{" "}
+              <b>Bible ID</b> and <b>Chapter ID</b> you would like to fetch. For
+              more information, check out our{" "}
+              <a href="https://docs.api.bible/guides/verses">Verses Guide</a>.
             </p>
-            <p className="text-sm">
-              Tip: You may also use the{" "}
-              <code className="font-bold">/chapters</code> endpoint to fetch
+            <p>
+              Tip: You may also use the <code>/chapters</code> endpoint to fetch
               verse data. For more, see our guide on{" "}
-              <Link
-                href="https://docs.api.bible/guides/chapters#fetching-a-list-of-chapters-for-a-book"
-                className="underline"
-              >
+              <a href="https://docs.api.bible/guides/chapters#fetching-a-list-of-chapters-for-a-book">
                 Fetching a List of Chapters for a Book
-              </Link>
+              </a>
               .
             </p>
-          </>
+          </RequestPanel>
         }
       />
-      <ListSection
-        title="Verses"
-        items={verses.map((verse) => ({
-          title: <p className="font-bold">{verse.reference}</p>,
-          info: verse.id,
-          href: `/bibles/${bibleId}/verses/${verse.id}`,
-        }))}
-      />
-    </Page>
+    </>
   );
 }

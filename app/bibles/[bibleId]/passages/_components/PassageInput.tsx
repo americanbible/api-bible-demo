@@ -1,63 +1,74 @@
 "use client";
 
-import { LinkButton } from "@/components/LinkButton";
-import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
 
 type PassageInputProps = {
   bibleId: string;
 };
 
+const inputClassName =
+  "min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none";
+
 /**
- * Renders a pair of inputs that allows the user to select their own passage
+ * A form for choosing a passage by its first and last verse IDs. Submitting it opens
+ * that passage's page.
  */
 export const PassageInput = ({ bibleId }: PassageInputProps) => {
-  const [startVerseId, setStartVerseId] = useState<string>("");
-  const [endVerseId, setEndVerseId] = useState<string>("");
+  const router = useRouter();
+  const [startVerseId, setStartVerseId] = useState("");
+  const [endVerseId, setEndVerseId] = useState("");
 
-  const inputClassName = "max-w-[300px] border-1 px-4 py-2";
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    //A passage ID is two verse IDs joined by a hyphen: GEN.1.1-GEN.1.3
+    const passageId = `${startVerseId.trim()}-${endVerseId.trim()}`;
+    router.push(`/bibles/${bibleId}/passages/${encodeURIComponent(passageId)}`);
+  };
 
   return (
-    <div className="flex flex-col gap-4 p-12 border-t-zinc-200 border-b-1">
-      <p>
-        Enter two verse IDs below to find a passage. If you are having trouble
-        finding verse IDs, check out our{" "}
-        <Link className="underline" href="https://docs.api.bible/guides/verses">
-          Verses Guide.
-        </Link>
+    <form onSubmit={onSubmit} className="flex flex-col gap-5 p-5">
+      <p className="text-sm text-slate-600">
+        Enter two verse IDs to find a passage. If you are having trouble finding
+        verse IDs, check out our{" "}
+        <a
+          className="text-blue-700 underline"
+          href="https://docs.api.bible/guides/verses"
+        >
+          Verses Guide
+        </a>
+        .
       </p>
 
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="grow flex flex-col gap-1">
-          <h5 className="text-sm font-bold">StartIng Verse ID:</h5>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          First verse ID
           <input
             className={inputClassName}
             value={startVerseId}
             placeholder="GEN.1.1"
+            required
             onChange={(e) => setStartVerseId(e.target.value)}
           />
-        </div>
-
-        <div className="grow flex flex-col gap-1">
-          <h5 className="text-sm font-bold">Ending Verse ID:</h5>
+        </label>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
+          Last verse ID
           <input
             className={inputClassName}
             value={endVerseId}
             placeholder="GEN.1.3"
+            required
             onChange={(e) => setEndVerseId(e.target.value)}
           />
-        </div>
+        </label>
       </div>
 
-      {!!startVerseId && !!endVerseId && (
-        <div className="w-fit mt-2">
-          <LinkButton
-            href={`/bibles/${bibleId}/passages/${startVerseId}-${endVerseId}`}
-            title="Go to Passage"
-            className="border-1"
-          />
-        </div>
-      )}
-    </div>
+      <button
+        type="submit"
+        className="min-h-10 self-start rounded-lg bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700"
+      >
+        Go to passage
+      </button>
+    </form>
   );
 };

@@ -1,12 +1,13 @@
-import { HeaderSection } from "@/components/sections/HeaderSection";
-import { Book as BookIcon, BookText } from "lucide-react";
-import { InfoSection } from "@/components/sections/InfoSection";
-import Link from "next/link";
-import { JSONSection } from "@/components/sections/JSONSection";
-import { Page } from "@/components/Page";
+import { BookGetParams } from "@americanbible/api-bible-sdk";
+import { DetailsList } from "@/components/DetailsList";
+import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
+import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { LinkButton } from "@/components/LinkButton";
+import { PageHeader } from "@/components/PageHeader";
+import { ResultCard } from "@/components/ResultCard";
 import { client } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
 import { hasSections } from "@/utils/demoBibles";
+import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
 
@@ -15,7 +16,7 @@ type BookPageProps = {
 };
 
 /**
- * Single book page. Renders resulting book content as JSON.
+ * Single book page. Renders the book's details and links to its chapters and sections.
  *
  * See our [Books Guide](https://docs.api.bible/guides/books) for more.
  */
@@ -25,90 +26,83 @@ export default async function BookPage(props: BookPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
   //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
-  const { data: book } = await client.books.get(bibleId, bookId, {
-    includeChapters: true,
-  });
+  const options: BookGetParams = { includeChapters: true };
+  const response = await client.books.get(bibleId, bookId, options);
+  const book = response.data;
+  const chapterCount = book.chapters?.length ?? 0;
 
   return (
-    <Page>
-      <HeaderSection
+    <>
+      <PageHeader
+        title={book.name}
         bible={bible}
+        details={[`${chapterCount} chapters`, book.id]}
         breadcrumbs={[
-          {
-            title: "Home",
-            href: "/",
-          },
-          {
-            title: "Bibles",
-            href: "/bibles",
-          },
-          {
-            title: bible.name,
-            href: `/bibles/${bibleId}`,
-          },
-          {
-            title: "Books",
-            href: `/bibles/${bibleId}/books`,
-          },
-          {
-            title: book.name,
-            href: `/bibles/${bibleId}/books/${bookId}`,
-          },
+          { title: "Bibles", href: "/bibles" },
+          { title: bible.name, href: `/bibles/${bibleId}` },
+          { title: "Books", href: `/bibles/${bibleId}/books` },
+          { title: book.name },
         ]}
-        actionItems={[
-          {
-            title: "View Chapters",
-            href: `/bibles/${bibleId}/books/${bookId}/chapters`,
-            children: <BookIcon size={16} />,
-          },
-          //Only link to sections for Bibles that include them
-          ...(hasSections(bibleId)
-            ? [
-                {
-                  title: "View Sections",
-                  href: `/bibles/${bibleId}/books/${bookId}/sections`,
-                  children: <BookText size={16} />,
-                },
-              ]
-            : []),
-        ]}
-      />
-      <InfoSection
-        title="Fetching a Single Book"
-        url="https://rest.api.bible/v1/bibles/{bibleId}/books/{bookId}"
-        info={
+        actions={
           <>
-            <p className="mb-2">
-              To fetch a single book for a Bible, you must send a{" "}
-              <code className="font-bold">GET</code> request to the above API
-              endpoint using the <b>Bible ID</b> and <b>Book ID</b> you would
-              like to fetch. For more information, check out our{" "}
-              <Link
-                href="https://docs.api.bible/guides/books"
-                className="underline"
-              >
-                Books Guide.
-              </Link>
-            </p>
-            <p className="text-sm">
-              Tip: If you are having trouble finding the correct <b>Book ID</b>,
-              try{" "}
-              <Link
-                href="https://docs.api.bible/guides/books#fetching-a-list-of-books-for-a-bible"
-                className="underline"
-              >
-                fetching the books in this Bible
-              </Link>{" "}
-              first.
-            </p>
+            <LinkButton
+              title="Chapters"
+              href={`/bibles/${bibleId}/books/${bookId}/chapters`}
+            />
+            {/* Only link to sections for Bibles that include them */}
+            {hasSections(bibleId) && (
+              <LinkButton
+                title="Sections"
+                href={`/bibles/${bibleId}/books/${bookId}/sections`}
+              />
+            )}
           </>
         }
       />
 
-      <JSONSection
-        //Truncate chapter display to reduce page clutter
-        json={{ ...book, chapters: `Array(${book.chapters?.length})` }}
+      <ExplorerLayout
+        result={
+          <ResultCard caption="Selected fields from data">
+            <DetailsList
+              details={[
+                { term: "Name", description: book.name },
+                { term: "Long name", description: book.nameLong },
+                { term: "Abbreviation", description: book.abbreviation },
+                { term: "Book ID", description: book.id },
+                { term: "Chapters", description: chapterCount },
+              ]}
+            />
+          </ResultCard>
+        }
+        request={
+          <RequestPanel
+            title="Get a book"
+            request={{
+              sdkMethod: "books.get",
+              path: "/bibles/{bibleId}/books/{bookId}",
+              pathParams: { bibleId, bookId },
+              options,
+            }}
+            response={response}
+          >
+            <p>
+              To fetch a single book for a Bible, send a <code>GET</code>{" "}
+              request to the endpoint above with the <b>Bible ID</b> and{" "}
+              <b>Book ID</b> you would like to fetch. For more information,
+              check out our{" "}
+              <a href="https://docs.api.bible/guides/books">Books Guide</a>.
+            </p>
+            <p>
+              Tip: If you are having trouble finding the correct <b>Book ID</b>,
+              try{" "}
+              <a href="https://docs.api.bible/guides/books#fetching-a-list-of-books-for-a-bible">
+                fetching the books in this Bible
+              </a>{" "}
+              first.
+            </p>
+          </RequestPanel>
+        }
       />
-    </Page>
+    </>
   );
 }
