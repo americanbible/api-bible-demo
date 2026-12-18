@@ -51,18 +51,24 @@ export default async function VersePage(props: VersePageProps) {
           { title: reference },
         ]}
         actions={
+          //A Bible's first verse has an empty `previous` object and its last verse an
+          //empty `next`, so check for an ID before linking to either
           <Pager
             previous={
-              verse.previous && {
-                href: `/bibles/${bibleId}/verses/${verse.previous.id}`,
-                label: verse.previous.id,
-              }
+              verse.previous?.id
+                ? {
+                    href: `/bibles/${bibleId}/verses/${verse.previous.id}`,
+                    label: verse.previous.id,
+                  }
+                : undefined
             }
             next={
-              verse.next && {
-                href: `/bibles/${bibleId}/verses/${verse.next.id}`,
-                label: verse.next.id,
-              }
+              verse.next?.id
+                ? {
+                    href: `/bibles/${bibleId}/verses/${verse.next.id}`,
+                    label: verse.next.id,
+                  }
+                : undefined
             }
           />
         }
