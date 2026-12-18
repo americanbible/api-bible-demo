@@ -1,4 +1,8 @@
-import { SearchParams } from "@americanbible/api-bible-sdk";
+import {
+  isKeywordSearchResult,
+  isReferenceSearchResult,
+  SearchParams,
+} from "@americanbible/api-bible-sdk";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -50,19 +54,22 @@ export async function SearchResultsPage({
   const response = await client.search.search(bibleId, options);
   const result = response.data;
 
-  //A keyword search returns verses; a verse range returns the passage it names
-  const verses = result.verses ?? [];
-  const passages = result.passages ?? [];
-  const isVerseSearch = verses.length > 0 && passages.length === 0;
+  //A keyword search returns a page of verses and the total number of matches. A verse
+  //range returns only the passage it names. The SDK's type guards tell the two apart.
+  const { verses, total } = isKeywordSearchResult(result)
+    ? result
+    : { verses: [], total: 0 };
+  const passages = isReferenceSearchResult(result) ? result.passages : [];
+  const isVerseSearch = verses.length > 0;
 
   const pageLink = (pageNumber: number) =>
     `/bibles/${bibleId}/search/${searchLink}?page=${pageNumber}`;
-  const firstResult = result.offset + 1;
-  const lastResult = Math.min(result.offset + PAGE_SIZE, result.total);
+  const firstResult = page * PAGE_SIZE + 1;
+  const lastResult = Math.min((page + 1) * PAGE_SIZE, total);
 
   let summary = "No results";
   if (isVerseSearch) {
-    summary = `Results ${firstResult}–${lastResult} of ${result.total}`;
+    summary = `Results ${firstResult}–${lastResult} of ${total}`;
   } else if (passages.length > 0) {
     summary = `${passages.length} ${passages.length === 1 ? "passage" : "passages"}`;
   }
@@ -94,7 +101,7 @@ export async function SearchResultsPage({
                     : undefined
                 }
                 next={
-                  lastResult < result.total
+                  lastResult < total
                     ? { href: pageLink(page + 1), label: `Page ${page + 2}` }
                     : undefined
                 }
@@ -133,7 +140,9 @@ export async function SearchResultsPage({
                       </span>
                       <div
                         className="scripture-styles"
-                        dangerouslySetInnerHTML={{ __html: passage.content }}
+                        dangerouslySetInnerHTML={{
+                          __html: passage.content ?? "",
+                        }}
                       />
                     </>
                   ),

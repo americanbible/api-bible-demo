@@ -37,10 +37,6 @@ export default async function ChapterPage(props: ChapterPageProps) {
     client.chapters.get(bibleId, chapterId, options),
   );
   const chapter = response.data;
-  //The API returns a copyright notice with each chapter, but the SDK's Chapter type
-  //doesn't declare it, so check that it is text before showing it
-  const copyright =
-    typeof chapter.copyright === "string" ? chapter.copyright : undefined;
 
   return (
     <>
@@ -96,7 +92,7 @@ export default async function ChapterPage(props: ChapterPageProps) {
                 Rendered from <code>data.content</code> with scripture-styles
               </>
             }
-            footer={copyright}
+            footer={chapter.copyright}
           >
             <ScriptureContent content={chapter.content} />
           </ResultCard>
