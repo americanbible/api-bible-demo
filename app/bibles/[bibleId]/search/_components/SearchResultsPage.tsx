@@ -1,8 +1,10 @@
 import {
+  BadRequestError,
   isKeywordSearchResult,
   isReferenceSearchResult,
   SearchParams,
 } from "@americanbible/api-bible-sdk";
+import { notFound } from "next/navigation";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -51,7 +53,13 @@ export async function SearchResultsPage({
     limit: PAGE_SIZE,
     offset: page * PAGE_SIZE,
   };
-  const response = await client.search.search(bibleId, options);
+  const response = await client.search
+    .search(bibleId, options)
+    .catch((error: unknown) => {
+      //The API answers 400 for an offset far past the last result
+      if (page > 0 && error instanceof BadRequestError) notFound();
+      throw error;
+    });
   const result = response.data;
 
   //A keyword search returns a page of verses and the total number of matches. A verse
@@ -61,6 +69,12 @@ export async function SearchResultsPage({
     : { verses: [], total: 0 };
   const passages = isReferenceSearchResult(result) ? result.passages : [];
   const isVerseSearch = verses.length > 0;
+
+  //A page past the last result comes back empty, so show the 404 page rather
+  //than "No results" for a search that has results on earlier pages
+  if (page > 0 && isKeywordSearchResult(result) && verses.length === 0) {
+    notFound();
+  }
 
   const pageLink = (pageNumber: number) =>
     `/bibles/${bibleId}/search/${searchLink}?page=${pageNumber}`;

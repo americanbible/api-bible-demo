@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Noto_Serif } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Suspense } from "react";
-import PageLoader from "@/components/PageLoader";
 
 //Each font sets a CSS variable that app/globals.css turns into a Tailwind font family
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -34,6 +32,11 @@ export const metadata: Metadata = {
 
 /**
  * Global layout for the application. Renders the site header above every page.
+ *
+ * There is deliberately no `<Suspense>` boundary around the page. With one, Next.js
+ * sends the 200 status before a page finishes rendering, so a page that calls
+ * `notFound()` shows the 404 page with a 200 status. Without it, the status is set
+ * after the page renders, and unknown IDs return a real 404.
  */
 export default function RootLayout({
   children,
@@ -48,7 +51,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
         <SiteHeader />
         <main className="mx-auto max-w-[1360px] px-4 pt-6 pb-24 sm:px-8">
-          <Suspense fallback={<PageLoader />}>{children}</Suspense>
+          {children}
         </main>
       </body>
     </html>
