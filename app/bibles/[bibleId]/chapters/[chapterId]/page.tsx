@@ -10,8 +10,6 @@ import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
 import { getDemoBible } from "@/utils/getDemoBible";
 
-export const dynamic = "force-static";
-
 type ChapterPageProps = {
   params: Promise<{ bibleId: string; chapterId: string }>;
 };

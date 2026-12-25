@@ -5,8 +5,6 @@ import { ResultCard } from "@/components/ResultCard";
 import { getDemoBible } from "@/utils/getDemoBible";
 import { PassageInput } from "./_components/PassageInput";
 
-export const dynamic = "force-static";
-
 type PassagesPageProps = {
   params: Promise<{ bibleId: string }>;
 };
