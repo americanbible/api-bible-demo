@@ -22,6 +22,11 @@ export type IntegerParam = {
   min: number;
   max?: number;
   apiDefault?: number;
+  /**
+   * Set for a position in a list of results, such as `offset`. A change to any other
+   * parameter gives a new list, so the request panel starts it from the beginning.
+   */
+  isPosition?: boolean;
 };
 
 /**

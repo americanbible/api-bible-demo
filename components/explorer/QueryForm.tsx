@@ -18,6 +18,38 @@ function isUnchanged(field: FieldElement): boolean {
   return field.value === field.defaultValue;
 }
 
+export type SentField = {
+  name: string;
+  value: string;
+  /** Whether the reader changed it since the page rendered */
+  changed: boolean;
+  /** Set for a position in the results, such as `offset` */
+  isPosition: boolean;
+};
+
+/**
+ * The page URL's query for a sent form: each field the reader changed, and each one
+ * the URL already had, without empty ones. A position is left out when another field
+ * changed, so a new search starts from its first result.
+ */
+export function nextSearch(
+  fields: SentField[],
+  current: URLSearchParams,
+): URLSearchParams {
+  const resultsChanged = fields.some(
+    ({ changed, isPosition }) => changed && !isPosition,
+  );
+  const next = new URLSearchParams();
+  for (const { name, value, changed, isPosition } of fields) {
+    const keep =
+      changed || (current.has(name) && !(isPosition && resultsChanged));
+    if (value.trim() && keep) {
+      next.set(name, value.trim());
+    }
+  }
+  return next;
+}
+
 const buttonClasses =
   "inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300";
 
@@ -35,24 +67,23 @@ export const QueryForm = ({ children }: { children: ReactNode }) => {
 
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const current = new URLSearchParams(window.location.search);
-    const next = new URLSearchParams();
-    for (const element of event.currentTarget.elements) {
-      if (
-        !(
-          element instanceof HTMLInputElement ||
-          element instanceof HTMLSelectElement
-        ) ||
-        !element.name
-      ) {
-        continue;
-      }
-      const value = element.value.trim();
-      if (value && (current.has(element.name) || !isUnchanged(element))) {
-        next.set(element.name, value);
-      }
-    }
-    const search = next.toString();
+    const fields = [...event.currentTarget.elements]
+      .filter(
+        (element): element is FieldElement =>
+          (element instanceof HTMLInputElement ||
+            element instanceof HTMLSelectElement) &&
+          element.name !== "",
+      )
+      .map((field) => ({
+        name: field.name,
+        value: field.value,
+        changed: !isUnchanged(field),
+        isPosition: "position" in field.dataset,
+      }));
+    const search = nextSearch(
+      fields,
+      new URLSearchParams(window.location.search),
+    ).toString();
     router.push(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
 

@@ -35,7 +35,7 @@ export const searchParamSpec: QuerySpec<SearchParams> = {
   query: { type: "text", maxLength: 200, example: "love,world" },
   //The reference sets no maximum; 100 results is the demo's
   limit: { type: "integer", min: 1, max: 100, apiDefault: 10 },
-  offset: { type: "integer", min: 0, apiDefault: 0 },
+  offset: { type: "integer", min: 0, apiDefault: 0, isPosition: true },
   sort: {
     type: "choice",
     choices: ["relevance", "canonical", "reverse-canonical"],

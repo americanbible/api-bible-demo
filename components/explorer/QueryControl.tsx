@@ -76,6 +76,10 @@ export const QueryControl = ({
             : undefined
       }
       maxLength={param.type === "text" ? param.maxLength : undefined}
+      //QueryForm leaves a position out when another parameter changes
+      data-position={
+        param.type === "integer" && param.isPosition ? true : undefined
+      }
       autoComplete="off"
       spellCheck={false}
       className={controlClasses}
