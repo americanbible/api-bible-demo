@@ -7,11 +7,14 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { contentParamSpec } from "@/utils/apiParams";
 import { hasSections } from "@/utils/demoBibles";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { PageSearchParams, queryString, readQuery } from "@/utils/readQuery";
 
 type ChapterPageProps = {
   params: Promise<{ bibleId: string; chapterId: string }>;
+  searchParams: Promise<PageSearchParams>;
 };
 
 /**
@@ -24,12 +27,16 @@ export default async function ChapterPage(props: ChapterPageProps) {
 
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
-  //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint
+  //Read the content options a reader set in the page's URL, such as `?content-type=text`
+  const query = readQuery(contentParamSpec, await props.searchParams);
+  //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint.
+  //The URL's options replace the demo's own choices.
   const options: ChapterGetParams = {
     contentType: "html",
     includeVerseSpans: true,
     includeTitles: true,
     includeNotes: true,
+    ...query.options,
   };
   const response = await orNotFound(
     client.chapters.get(bibleId, chapterId, options),
@@ -67,13 +74,14 @@ export default async function ChapterPage(props: ChapterPageProps) {
             <Pager
               previous={
                 chapter.previous && {
-                  href: `/bibles/${bibleId}/chapters/${chapter.previous.id}`,
+                  //Keep the reader's options on the next and previous chapters
+                  href: `/bibles/${bibleId}/chapters/${chapter.previous.id}${queryString(query)}`,
                   label: chapter.previous.id,
                 }
               }
               next={
                 chapter.next && {
-                  href: `/bibles/${bibleId}/chapters/${chapter.next.id}`,
+                  href: `/bibles/${bibleId}/chapters/${chapter.next.id}${queryString(query)}`,
                   label: chapter.next.id,
                 }
               }
@@ -87,12 +95,16 @@ export default async function ChapterPage(props: ChapterPageProps) {
           <ResultCard
             caption={
               <>
-                Rendered from <code>data.content</code> with scripture-styles
+                Rendered from <code>data.content</code>
+                {options.contentType === "html" && " with scripture-styles"}
               </>
             }
             footer={chapter.copyright}
           >
-            <ScriptureContent content={chapter.content} />
+            <ScriptureContent
+              content={chapter.content}
+              contentType={options.contentType}
+            />
           </ResultCard>
         }
         request={
@@ -104,6 +116,7 @@ export default async function ChapterPage(props: ChapterPageProps) {
               pathParams: { bibleId, chapterId },
               options,
             }}
+            query={query}
             response={response}
           >
             <p>
@@ -118,7 +131,8 @@ export default async function ChapterPage(props: ChapterPageProps) {
             <p>
               Tip: Along with information about the chapter, this endpoint
               returns all of its verse content in the <code>content</code>{" "}
-              field. The query parameters set how that content is formatted; see
+              field. The query parameters set how that content is formatted:
+              change them above and send the request to see the difference. See
               our{" "}
               <a href="https://docs.api.bible/guides/verses#verse-content">
                 Verse Content Guide
