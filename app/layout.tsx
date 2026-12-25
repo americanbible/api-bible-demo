@@ -54,10 +54,11 @@ export default function RootLayout({
       className={`${inter.variable} ${jetBrainsMono.variable} ${notoSerif.variable} antialiased`}
     >
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
-        {/* The first thing the keyboard reaches. It shows only while it has the focus. */}
+        {/* The first thing the keyboard reaches. It shows only while it has the focus. Its padding
+            is set on focus too, since `not-sr-only` resets padding to 0. */}
         <a
           href="#main-content"
-          className="sr-only rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+          className="sr-only rounded-lg bg-slate-900 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2.5"
         >
           Skip to content
         </a>
