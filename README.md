@@ -23,6 +23,18 @@ Since this app is using NextJS, all API calls are made on the server-side. This 
 
 Caching requests also allows this app to throttle the number of API calls it makes in a given month. A full standard Bible has over 31,000 verses, so minimizing duplicate API calls is extremely important (especially during active development).
 
+#### Caching
+
+Pages render on every request, but the API isn't called on every request. The client in [api.ts](./utils/api.ts) asks Next.js to keep each successful response in its [data cache](https://nextjs.org/docs/app/guides/caching) for a day (`API_CACHE_SECONDS`), so repeat views of a page are served from the cache.
+
+- **What is cached:** successful (200) responses, keyed by URL and request headers. The headers include the API key, so each key has its own entries.
+- **What isn't:** errors such as 404, 401, 429 and 5xx. A page for an unknown ID calls the API each time it is viewed.
+- **Where:** in memory and in `.next/cache/fetch-cache`. On serverless hosting each instance has its own, short-lived copy. On a long-running `next start` the folder grows until the next deploy.
+- **Size:** Next.js doesn't cache a response over 2 MB. It is still shown; it is just fetched again on each view.
+- **Clearing it:** delete `.next/cache` or redeploy.
+
+The [Bibles page](./app/bibles/page.tsx) is the one exception: it is prerendered at build time and rebuilt at most once a day.
+
 #### How Each Page Shows Its Request
 
 Every page shows its result next to a panel describing the API request behind it: the URL it called, its parameters, a short guide, and the same request as a curl command, as SDK code and as the response it returned.
@@ -46,6 +58,23 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 ```
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
+
+The Response tab shows the response as the API sent it: its status, a few of its headers, and its body, shortened, with a button to show all of it. The client's `fetch` records each response in a store that lasts for one render ([recordedResponses.ts](./utils/recordedResponses.ts)), and the panel finds its request's response there by URL, so pages don't pass it along. It says when the API sent the response, from its `Date` header, which a response from the data cache keeps. It doesn't say how long the request took: Next.js serves a cached response the same way as a fresh one, so a time could be the cache's rather than the API's. If no response was recorded, the tab shows the `response` the page passed, as the SDK returned it. Only the headers listed in `SHOWN_HEADERS` and the rate-limit headers are shown, and the request's headers, which hold the API key, are never recorded.
+
+#### Changing a Request's Parameters
+
+On the chapter and search pages, readers can change the request's query parameters in the panel's parameter table and send it again. The values go in the page's URL under the API's names for them, so `/bibles/{bibleId}/chapters/JHN.3?content-type=text&include-notes=false` is a link to that request. The page reads them with `readQuery` and spreads them over its own choices:
+
+```tsx
+const query = readQuery(contentParamSpec, await props.searchParams);
+const options: ChapterGetParams = {
+  contentType: "html",
+  includeTitles: true,
+  ...query.options,
+};
+```
+
+and passes `query={query}` to the `RequestPanel`, whose controls then show the options sent. [apiParams.ts](./utils/apiParams.ts) lists each endpoint's parameters with the types, choices and ranges the API reference gives them, and [readQuery.ts](./utils/readQuery.ts) checks each value against them: one the API wouldn't accept isn't sent, and the panel says why.
 
 #### Structure
 
@@ -85,6 +114,19 @@ npm run dev
 4. Your application should now be running on `localhost:3000`
 
 5. (optional) For demo purposes, the list of Bibles shown in the live demo app has been limited to the ones listed in [demoBibles.ts](./utils/demoBibles.ts). That list is used by the [Bibles page](./app/bibles/page.tsx) (as its `ids` option), by [getDemoBible.ts](./utils/getDemoBible.ts) and by the [BibleLayout](./app/bibles/[bibleId]/layout.tsx), which turns away any other Bible. To see every Bible you have access to, remove the `ids` option and the layout, and fetch each page's Bible with `client.bibles.get` instead of `getDemoBible`.
+
+#### Checks
+
+These need no API key and make no calls to the API. CI runs the first three on every pull request.
+
+```sh
+npm run lint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest, once
+npm run test:watch  # Vitest, rerunning on each change
+```
+
+Unit tests live in [tests](./tests/), at the same path as the file they test: [utils/apiRequest.ts](./utils/apiRequest.ts) is tested by [tests/utils/apiRequest.test.ts](./tests/utils/apiRequest.test.ts). Add a test as `tests/<path>/<name>.test.ts`; the settings are in [vitest.config.mts](./vitest.config.mts).
 
 ### Future Updates
 

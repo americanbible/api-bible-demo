@@ -7,8 +7,6 @@ import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { demoBibles } from "@/utils/demoBibles";
 
-export const dynamic = "force-static";
-
 /**
  * Bibles page of the application. Provides the list of Bibles this application has access to.
  * The full list of demo bibles can  be found in [demoBibles.ts](../utils/demoBibles.ts).

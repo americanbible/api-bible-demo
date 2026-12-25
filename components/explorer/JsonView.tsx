@@ -14,7 +14,17 @@ const tokenColors: Record<JsonTokenKind, string> = {
   punctuation: codeColors.text,
 };
 
-const defaultLimits: JsonLimits = { maxArrayItems: 5, maxStringLength: 80 };
+/** Keeps a large response readable */
+export const shortLimits: JsonLimits = {
+  maxArrayItems: 5,
+  maxStringLength: 80,
+};
+
+/** Shows everything */
+export const fullLimits: JsonLimits = {
+  maxArrayItems: Infinity,
+  maxStringLength: Infinity,
+};
 
 type JsonViewProps = {
   value: unknown;
@@ -25,7 +35,7 @@ type JsonViewProps = {
  * Shows a value as colored, indented JSON. Long strings and lists are shortened, with a
  * note saying how much was left out.
  */
-export const JsonView = ({ value, limits = defaultLimits }: JsonViewProps) => {
+export const JsonView = ({ value, limits = shortLimits }: JsonViewProps) => {
   return (
     <pre className="p-5 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap wrap-anywhere">
       <code>

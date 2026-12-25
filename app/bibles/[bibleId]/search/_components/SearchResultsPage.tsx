@@ -4,7 +4,6 @@ import {
   isReferenceSearchResult,
   SearchParams,
 } from "@americanbible/api-bible-sdk";
-import { notFound } from "next/navigation";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -14,24 +13,15 @@ import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { Query, queryString } from "@/utils/readQuery";
 
 type SearchResultsPageProps = {
   bibleId: string;
-  page: number;
-  searchValue: string;
-  searchLink: string;
+  /** The words to search for */
+  searchText: string;
+  /** The other search options read from the page's URL, such as `sort` */
+  query: Query<SearchParams>;
 };
-
-const PAGE_SIZE = 10;
-
-/**
- * The zero-based page number from a search page's `?page=` parameter. A missing or
- * malformed value, such as `?page=abc` or `?page=-1`, means the first page.
- */
-export function toPageNumber(value: string | string[] | undefined): number {
-  const page = Number(Array.isArray(value) ? value[0] : value);
-  return Number.isSafeInteger(page) && page >= 0 ? page : 0;
-}
 
 /**
  * Componentized search results page. Executes a search and lists all content returned.
@@ -41,45 +31,46 @@ export function toPageNumber(value: string | string[] | undefined): number {
  */
 export async function SearchResultsPage({
   bibleId,
-  page,
-  searchValue,
-  searchLink,
+  searchText,
+  query,
 }: SearchResultsPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
-  //Execute a search with the given query using the `/bibles/{bibleId}/search?query={query}` endpoint
+  //Execute a search with the given query using the `/bibles/{bibleId}/search?query={query}`
+  //endpoint. The URL's options replace the demo's own choices.
   const options: SearchParams = {
-    query: searchValue,
-    limit: PAGE_SIZE,
-    offset: page * PAGE_SIZE,
+    query: searchText,
+    limit: 10,
+    offset: 0,
+    ...query.options,
   };
-  const response = await client.search
+  //The API answers 400 for a search it rejects, such as an offset far past the last
+  //result or an unknown book in `range`. Its reason is shown instead of results, with
+  //the request, so the reader can change it.
+  const { response, rejection } = await client.search
     .search(bibleId, options)
+    .then((response) => ({ response, rejection: undefined }))
     .catch((error: unknown) => {
-      //The API answers 400 for an offset far past the last result
-      if (page > 0 && error instanceof BadRequestError) notFound();
+      if (error instanceof BadRequestError) {
+        return { response: undefined, rejection: error.message };
+      }
       throw error;
     });
-  const result = response.data;
+  const result = response?.data;
 
   //A keyword search returns a page of verses and the total number of matches. A verse
   //range returns only the passage it names. The SDK's type guards tell the two apart.
-  const { verses, total } = isKeywordSearchResult(result)
-    ? result
-    : { verses: [], total: 0 };
-  const passages = isReferenceSearchResult(result) ? result.passages : [];
+  const { verses, total } =
+    result && isKeywordSearchResult(result) ? result : { verses: [], total: 0 };
+  const passages =
+    result && isReferenceSearchResult(result) ? result.passages : [];
   const isVerseSearch = verses.length > 0;
 
-  //A page past the last result comes back empty, so show the 404 page rather
-  //than "No results" for a search that has results on earlier pages
-  if (page > 0 && isKeywordSearchResult(result) && verses.length === 0) {
-    notFound();
-  }
-
-  const pageLink = (pageNumber: number) =>
-    `/bibles/${bibleId}/search/${searchLink}?page=${pageNumber}`;
-  const firstResult = page * PAGE_SIZE + 1;
-  const lastResult = Math.min((page + 1) * PAGE_SIZE, total);
+  const { limit = 10, offset = 0 } = options;
+  const resultsLink = (start: number) =>
+    `/bibles/${bibleId}/search${queryString(query, { offset: start })}`;
+  const firstResult = offset + 1;
+  const lastResult = offset + verses.length;
 
   let summary = "No results";
   if (isVerseSearch) {
@@ -88,17 +79,26 @@ export async function SearchResultsPage({
     summary = `${passages.length} ${passages.length === 1 ? "passage" : "passages"}`;
   }
 
+  //An offset past the last result comes back empty, so say so rather than "No results"
+  //for a search that has them
+  let emptyMessage = "No results found.";
+  if (rejection) {
+    emptyMessage = `The API didn’t run this search: ${rejection}`;
+  } else if (offset > 0 && total > 0) {
+    emptyMessage = `No results from result ${firstResult}. This search has ${total}.`;
+  }
+
   return (
     <>
       <PageHeader
-        title={`“${searchValue}”`}
+        title={`“${searchText}”`}
         bible={bible}
         details={[summary]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
           { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Search", href: `/bibles/${bibleId}/search` },
-          { title: searchValue },
+          { title: searchText },
         ]}
         actions={
           <>
@@ -106,17 +106,23 @@ export async function SearchResultsPage({
               title="Choose another search"
               href={`/bibles/${bibleId}/search`}
             />
-            {/* The page number in the URL counts from zero, and the labels from one */}
+            {/* Pages through the results by changing `offset` by `limit` */}
             {isVerseSearch && (
               <Pager
                 previous={
-                  page > 0
-                    ? { href: pageLink(page - 1), label: `Page ${page}` }
+                  offset > 0
+                    ? {
+                        href: resultsLink(Math.max(offset - limit, 0)),
+                        label: `Results ${Math.max(offset - limit, 0) + 1}–${Math.max(offset - limit, 0) + limit}`,
+                      }
                     : undefined
                 }
                 next={
                   lastResult < total
-                    ? { href: pageLink(page + 1), label: `Page ${page + 2}` }
+                    ? {
+                        href: resultsLink(lastResult),
+                        label: `Results ${lastResult + 1}–${Math.min(lastResult + limit, total)}`,
+                      }
                     : undefined
                 }
               />
@@ -142,7 +148,7 @@ export async function SearchResultsPage({
                   href: `/bibles/${bibleId}/verses/${verse.id}`,
                   info: verse.id,
                 }))}
-                emptyMessage="No results found."
+                emptyMessage={emptyMessage}
               />
             ) : (
               <ResultList
@@ -163,7 +169,7 @@ export async function SearchResultsPage({
                   href: `/bibles/${bibleId}/passages/${passage.id}`,
                   info: passage.id,
                 }))}
-                emptyMessage="No results found."
+                emptyMessage={emptyMessage}
               />
             )}
           </ResultCard>
@@ -177,6 +183,7 @@ export async function SearchResultsPage({
               pathParams: { bibleId },
               options,
             }}
+            query={query}
             response={response}
           >
             <p>
@@ -184,7 +191,10 @@ export async function SearchResultsPage({
               endpoint above with the <b>Bible ID</b>, and the words you are
               looking for in the <code>query</code> parameter.{" "}
               <code>limit</code> and <code>offset</code> page through the
-              results. For more information, check out our{" "}
+              results, <code>sort</code> orders them, <code>range</code> limits
+              the search to some passages and <code>fuzziness</code> allows for
+              misspellings. Change them above and send the request to try them.
+              For more information, check out our{" "}
               <a href="https://docs.api.bible/guides/search">Search Guide</a>.
             </p>
             <p>
