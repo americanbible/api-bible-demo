@@ -6,7 +6,7 @@ import { ParallelContent } from "@/components/ParallelContent";
 import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client, orNotFound } from "@/utils/api";
+import { client, withParallels } from "@/utils/api";
 import { contentParamSpec } from "@/utils/apiParams";
 import { getDemoBible } from "@/utils/getDemoBible";
 import { PageSearchParams, queryString, readQuery } from "@/utils/readQuery";
@@ -35,9 +35,12 @@ export default async function VersePage(props: VersePageProps) {
     includeVerseSpans: true,
     ...query.options,
   };
-  const response = await orNotFound(
+  //The API refuses the whole request if it can't use a Bible in `parallels`, so
+  //`withParallels` then makes it again without them and notes why for the panel
+  const fetched = await withParallels(query, options, (options) =>
     client.verses.get(bibleId, verseId, options),
   );
+  const response = fetched.response;
   const verse = response.data;
   const reference = verse.reference ?? verse.id;
 
@@ -63,7 +66,7 @@ export default async function VersePage(props: VersePageProps) {
             previous={
               verse.previous?.id
                 ? {
-                    href: `/bibles/${bibleId}/verses/${verse.previous.id}${queryString(query)}`,
+                    href: `/bibles/${bibleId}/verses/${verse.previous.id}${queryString(fetched.query)}`,
                     label: verse.previous.id,
                   }
                 : undefined
@@ -71,7 +74,7 @@ export default async function VersePage(props: VersePageProps) {
             next={
               verse.next?.id
                 ? {
-                    href: `/bibles/${bibleId}/verses/${verse.next.id}${queryString(query)}`,
+                    href: `/bibles/${bibleId}/verses/${verse.next.id}${queryString(fetched.query)}`,
                     label: verse.next.id,
                   }
                 : undefined
@@ -108,9 +111,9 @@ export default async function VersePage(props: VersePageProps) {
               sdkMethod: "verses.get",
               path: "/bibles/{bibleId}/verses/{verseId}",
               pathParams: { bibleId, verseId },
-              options,
+              options: fetched.options,
             }}
-            query={query}
+            query={fetched.query}
             response={response}
           >
             <p>

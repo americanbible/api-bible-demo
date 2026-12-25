@@ -1,4 +1,5 @@
 import { isValidElement, ReactNode } from "react";
+import { NotFoundError } from "@americanbible/api-bible-sdk";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PassagePage from "@/app/bibles/[bibleId]/passages/[passageId]/page";
 import SectionPage from "@/app/bibles/[bibleId]/sections/[sectionId]/page";
@@ -11,13 +12,14 @@ const getVerse = vi.hoisted(() => vi.fn());
 const getPassage = vi.hoisted(() => vi.fn());
 const getSection = vi.hoisted(() => vi.fn());
 
-vi.mock("@/utils/api", () => ({
+//The real `withParallels`, around a stand-in client
+vi.mock("@/utils/api", async (importActual) => ({
+  ...(await importActual<typeof import("@/utils/api")>()),
   client: {
     verses: { get: getVerse },
     passages: { get: getPassage },
     sections: { get: getSection },
   },
-  orNotFound: <T>(request: Promise<T>) => request,
 }));
 vi.mock("@/utils/getDemoBible", () => ({
   getDemoBible: async (id: string) => ({ id, name: "Demo Bible" }),
@@ -125,6 +127,25 @@ describe.each(pages)("$name", (page) => {
   it("sends the Bibles its URL names in parallels as a list", async () => {
     await render({ parallels: "b1-01,b2-01" });
     expect(sentOptions().parallels).toEqual(["b1-01", "b2-01"]);
+  });
+
+  it("shows the page without parallels the API refused, and says why", async () => {
+    page.sdkCall.mockRejectedValueOnce(
+      new NotFoundError("Bible not found", 404, ""),
+    );
+    const output = await render({
+      "content-type": "text",
+      parallels: "nope-01",
+    });
+    const panel = panelProps(output);
+    expect(page.sdkCall.mock.calls[1][2]).toEqual({
+      contentType: "text",
+      includeVerseSpans: true,
+    });
+    expect(panel?.request?.options).toBe(page.sdkCall.mock.calls[1][2]);
+    expect(panel?.query?.errors).toMatchObject([
+      { name: "parallels", value: "nope-01" },
+    ]);
   });
 
   it("doesn't send a value the API wouldn't accept, and says why", async () => {

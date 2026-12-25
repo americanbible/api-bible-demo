@@ -7,7 +7,7 @@ import { ParallelContent } from "@/components/ParallelContent";
 import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client, orNotFound } from "@/utils/api";
+import { client, withParallels } from "@/utils/api";
 import { contentParamSpec } from "@/utils/apiParams";
 import { hasSections } from "@/utils/demoBibles";
 import { getDemoBible } from "@/utils/getDemoBible";
@@ -39,9 +39,12 @@ export default async function ChapterPage(props: ChapterPageProps) {
     includeNotes: true,
     ...query.options,
   };
-  const response = await orNotFound(
+  //The API refuses the whole request if it can't use a Bible in `parallels`, so
+  //`withParallels` then makes it again without them and notes why for the panel
+  const fetched = await withParallels(query, options, (options) =>
     client.chapters.get(bibleId, chapterId, options),
   );
+  const response = fetched.response;
   const chapter = response.data;
 
   return (
@@ -76,13 +79,13 @@ export default async function ChapterPage(props: ChapterPageProps) {
               previous={
                 chapter.previous && {
                   //Keep the reader's options on the next and previous chapters
-                  href: `/bibles/${bibleId}/chapters/${chapter.previous.id}${queryString(query)}`,
+                  href: `/bibles/${bibleId}/chapters/${chapter.previous.id}${queryString(fetched.query)}`,
                   label: chapter.previous.id,
                 }
               }
               next={
                 chapter.next && {
-                  href: `/bibles/${bibleId}/chapters/${chapter.next.id}${queryString(query)}`,
+                  href: `/bibles/${bibleId}/chapters/${chapter.next.id}${queryString(fetched.query)}`,
                   label: chapter.next.id,
                 }
               }
@@ -119,9 +122,9 @@ export default async function ChapterPage(props: ChapterPageProps) {
               sdkMethod: "chapters.get",
               path: "/bibles/{bibleId}/chapters/{chapterId}",
               pathParams: { bibleId, chapterId },
-              options,
+              options: fetched.options,
             }}
-            query={query}
+            query={fetched.query}
             response={response}
           >
             <p>

@@ -5,9 +5,10 @@ import { panelProps } from "../../../../panelProps";
 
 const getChapter = vi.hoisted(() => vi.fn());
 
-vi.mock("@/utils/api", () => ({
+//The real `withParallels`, around a stand-in client
+vi.mock("@/utils/api", async (importActual) => ({
+  ...(await importActual<typeof import("@/utils/api")>()),
   client: { chapters: { get: getChapter } },
-  orNotFound: <T>(request: Promise<T>) => request,
 }));
 vi.mock("@/utils/getDemoBible", () => ({
   getDemoBible: async (id: string) => ({ id, name: "Demo Bible" }),

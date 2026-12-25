@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ParallelContent } from "@/components/ParallelContent";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client, orNotFound } from "@/utils/api";
+import { client, withParallels } from "@/utils/api";
 import { contentParamSpec } from "@/utils/apiParams";
 import { getDemoBible } from "@/utils/getDemoBible";
 import { PageSearchParams, readQuery } from "@/utils/readQuery";
@@ -35,9 +35,12 @@ export default async function PassagePage(props: PassagePageProps) {
     includeVerseSpans: true,
     ...query.options,
   };
-  const response = await orNotFound(
+  //The API refuses the whole request if it can't use a Bible in `parallels`, so
+  //`withParallels` then makes it again without them and notes why for the panel
+  const fetched = await withParallels(query, options, (options) =>
     client.passages.get(bibleId, passageId, options),
   );
+  const response = fetched.response;
   const passage = response.data;
   const reference = passage.reference ?? passage.id;
 
@@ -92,9 +95,9 @@ export default async function PassagePage(props: PassagePageProps) {
               sdkMethod: "passages.get",
               path: "/bibles/{bibleId}/passages/{passageId}",
               pathParams: { bibleId, passageId },
-              options,
+              options: fetched.options,
             }}
-            query={query}
+            query={fetched.query}
             response={response}
           >
             <p>
