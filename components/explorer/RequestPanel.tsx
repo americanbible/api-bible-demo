@@ -12,9 +12,9 @@ import { codeColors } from "@/utils/codeColors";
 import { CodeLanguage, highlight } from "@/utils/highlight";
 import { QueryParam, QueryError } from "@/utils/readQuery";
 import { CopyButton } from "./CopyButton";
-import { JsonView } from "./JsonView";
 import { QueryControl, QueryErrors } from "./QueryControl";
 import { QueryForm } from "./QueryForm";
+import { ResponseView } from "./ResponseView";
 import { Tab, Tabs } from "./Tabs";
 
 /**
@@ -263,16 +263,7 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     tabs.push({
       id: "response",
       label: "Response",
-      content: (
-        <>
-          {/* utils/api.ts keeps each successful response for API_CACHE_SECONDS */}
-          <p className="px-5 pt-4 text-xs text-slate-400">
-            Responses are cached for up to a day, so this one may not be fresh
-            from the API.
-          </p>
-          <JsonView value={response} />
-        </>
-      ),
+      content: <ResponseView response={response} />,
     });
   }
 
