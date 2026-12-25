@@ -5,11 +5,19 @@ import {
 } from "@americanbible/api-bible-sdk";
 import { notFound } from "next/navigation";
 
+//How long an API response is kept in the Next.js data cache, in seconds
+export const API_CACHE_SECONDS = 60 * 60 * 24;
+
 export const client = createBibleClient({
   apiKey: process.env.API_BIBLE_API_KEY!,
   //Make one attempt per request. By default the SDK makes up to 3 attempts on
   //rate limits and server errors, which multiplies calls when the API is busy.
   retry: { maxAttempts: 1 },
+  //Pages render on every request, so each successful response is kept for a day
+  //rather than calling the API again. Errors aren't kept. Each URL and API key has
+  //its own entry.
+  fetch: (input, init) =>
+    fetch(input, { ...init, next: { revalidate: API_CACHE_SECONDS } }),
 });
 
 /**
