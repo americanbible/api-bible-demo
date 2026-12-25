@@ -65,6 +65,11 @@ describe("ChapterPage", () => {
     });
   });
 
+  it("sends the Bibles its URL names in parallels as a list", async () => {
+    await render({ parallels: "b1-01,b2-01" });
+    expect(sentOptions().parallels).toEqual(["b1-01", "b2-01"]);
+  });
+
   it("doesn't send a value the API wouldn't accept, and says why", async () => {
     const page = await render({ "content-type": "htm" });
     expect(sentOptions().contentType).toBe("html");

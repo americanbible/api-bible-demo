@@ -3,6 +3,7 @@ import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
+import { ParallelContent } from "@/components/ParallelContent";
 import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
@@ -92,20 +93,24 @@ export default async function ChapterPage(props: ChapterPageProps) {
 
       <ExplorerLayout
         result={
-          <ResultCard
-            caption={
-              <>
-                Rendered from <code>data.content</code>
-                {options.contentType === "html" && " with scripture-styles"}
-              </>
-            }
-            footer={chapter.copyright}
-          >
-            <ScriptureContent
-              content={chapter.content}
-              contentType={options.contentType}
-            />
-          </ResultCard>
+          <div className="flex flex-col gap-4">
+            <ResultCard
+              caption={
+                <>
+                  Rendered from <code>data.content</code>
+                  {options.contentType === "html" && " with scripture-styles"}
+                </>
+              }
+              footer={chapter.copyright}
+            >
+              <ScriptureContent
+                content={chapter.content}
+                contentType={options.contentType}
+              />
+            </ResultCard>
+            {/* The same verses from the Bibles named in `parallels`, if any */}
+            <ParallelContent data={chapter} contentType={options.contentType} />
+          </div>
         }
         request={
           <RequestPanel

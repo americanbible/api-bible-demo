@@ -14,8 +14,6 @@ import type { QuerySpec } from "./readQuery";
 /**
  * The parameters that format verse content, shared by the chapter, verse, passage and
  * section endpoints. See the [Verse Content Guide](https://docs.api.bible/guides/verses#verse-content).
- *
- * `parallels` isn't here yet: the pages don't show parallel verses.
  */
 export const contentParamSpec: QuerySpec<ContentRenderingParams> = {
   contentType: {
@@ -28,6 +26,16 @@ export const contentParamSpec: QuerySpec<ContentRenderingParams> = {
   includeChapterNumbers: { type: "boolean", apiDefault: false },
   includeVerseNumbers: { type: "boolean", apiDefault: true },
   includeVerseSpans: { type: "boolean", apiDefault: false },
+  //Other Bibles to return the same verses from. The reference sets no maximum; 5 Bibles
+  //is the demo's. It doesn't say what a Bible ID looks like beyond its examples
+  //(`de4e12af7f28f599-01`), so any letters, digits and hyphens are let through.
+  parallels: {
+    type: "list",
+    maxItems: 5,
+    itemPattern: /^[A-Za-z0-9-]+$/,
+    itemHint: "made of letters, digits and hyphens",
+    example: "de4e12af7f28f599-01",
+  },
 };
 
 /**
