@@ -5,8 +5,6 @@ import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { getDemoBible } from "@/utils/getDemoBible";
 
-export const dynamic = "force-static";
-
 type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
 };

@@ -8,8 +8,6 @@ import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
-export const dynamic = "force-static";
-
 type PassagePageProps = {
   params: Promise<{ bibleId: string; passageId: string }>;
 };

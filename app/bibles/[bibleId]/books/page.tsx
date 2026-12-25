@@ -7,8 +7,6 @@ import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
-export const dynamic = "force-static";
-
 type BooksListPageProps = {
   params: Promise<{ bibleId: string }>;
 };
