@@ -1,4 +1,5 @@
 import type {
+  BibleListParams,
   BookGetParams,
   BookListParams,
   ContentRenderingParams,
@@ -27,6 +28,27 @@ export const contentParamSpec: QuerySpec<ContentRenderingParams> = {
   includeChapterNumbers: { type: "boolean", apiDefault: false },
   includeVerseNumbers: { type: "boolean", apiDefault: true },
   includeVerseSpans: { type: "boolean", apiDefault: false },
+};
+
+/**
+ * The parameters of the endpoint that lists Bibles. See the
+ * [Bibles Guide](https://docs.api.bible/guides/bibles).
+ *
+ * `ids` isn't here: the demo sends its own list of Bibles. `features` isn't either: the
+ * SDK 2.0.2 can't send it.
+ */
+export const bibleListParamSpec: QuerySpec<BibleListParams> = {
+  language: {
+    type: "text",
+    maxLength: 3,
+    pattern: /^[A-Za-z]{3}$/,
+    patternHint: "a three-letter ISO 639-3 code, such as eng",
+    example: "eng",
+  },
+  //The reference sets no maximum length; 100 characters is the demo's
+  abbreviation: { type: "text", maxLength: 100, example: "KJV" },
+  name: { type: "text", maxLength: 100, example: "King James" },
+  includeFullDetails: { type: "boolean", apiDefault: false },
 };
 
 /**
