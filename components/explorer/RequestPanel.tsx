@@ -172,7 +172,16 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     tabs.push({
       id: "response",
       label: "Response",
-      content: <JsonView value={response} />,
+      content: (
+        <>
+          {/* utils/api.ts keeps each successful response for API_CACHE_SECONDS */}
+          <p className="px-5 pt-4 text-xs text-slate-400">
+            Responses are cached for up to a day, so this one may not be fresh
+            from the API.
+          </p>
+          <JsonView value={response} />
+        </>
+      ),
     });
   }
 
