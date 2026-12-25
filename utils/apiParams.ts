@@ -32,7 +32,12 @@ export const contentParamSpec: QuerySpec<ContentRenderingParams> = {
  */
 export const searchParamSpec: QuerySpec<SearchParams> = {
   //The reference sets no maximum length; 200 characters is the demo's
-  query: { type: "text", maxLength: 200, example: "love,world" },
+  query: {
+    type: "text",
+    maxLength: 200,
+    example: "love,world",
+    isRequired: true,
+  },
   //The reference sets no maximum; 100 results is the demo's
   limit: { type: "integer", min: 1, max: 100, apiDefault: 10 },
   offset: { type: "integer", min: 0, apiDefault: 0, isPosition: true },

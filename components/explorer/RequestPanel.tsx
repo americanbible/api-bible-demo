@@ -70,7 +70,10 @@ export const RequestPanel = ({
             <RequestUrl request={request} />
             {query ? (
               //A new key on each request resets the controls to the values sent
-              <QueryForm key={requestUrl(request)}>
+              <QueryForm
+                key={requestUrl(request)}
+                resetSearch={resetSearch(request, query)}
+              >
                 <QueryErrors errors={query.errors} />
                 <ParamsTable request={request} query={query} />
               </QueryForm>
@@ -212,6 +215,26 @@ const ParamsTable = ({
     </table>
   );
 };
+
+/**
+ * The query string Reset goes to: only the parameters the page needs to make its
+ * request, such as search's `query`, so the page sends its own choices for the rest
+ */
+export function resetSearch(request: ApiRequest, query: EditableQuery): string {
+  const sent = new Map(queryParams(request));
+  const search = new URLSearchParams();
+  for (const [option, param] of Object.entries(query.spec) as [
+    string,
+    QueryParam,
+  ][]) {
+    const value = sent.get(toQueryName(option));
+    if (param.type === "text" && param.isRequired && value) {
+      search.set(toQueryName(option), value);
+    }
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
 
 const controlId = (name: string) => `query-${name}`;
 

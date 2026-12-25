@@ -61,7 +61,13 @@ const buttonClasses =
  * it already had and the ones the reader changed, so it stays short, and the page
  * keeps its scroll position.
  */
-export const QueryForm = ({ children }: { children: ReactNode }) => {
+type QueryFormProps = {
+  /** The query string Reset goes to, such as `?query=love` for a search */
+  resetSearch: string;
+  children: ReactNode;
+};
+
+export const QueryForm = ({ resetSearch, children }: QueryFormProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -97,9 +103,9 @@ export const QueryForm = ({ children }: { children: ReactNode }) => {
         >
           Send request
         </button>
-        {/* The page without parameters in its URL sends its own choices */}
+        {/* The page sends its own choices for every parameter not in resetSearch */}
         <Link
-          href={pathname}
+          href={pathname + resetSearch}
           prefetch={false}
           scroll={false}
           className={`${buttonClasses} border border-slate-700 text-slate-200 hover:border-slate-500`}

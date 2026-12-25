@@ -40,6 +40,11 @@ export type TextParam = {
   patternHint?: string;
   /** Shown as the placeholder of an empty text box */
   example?: string;
+  /**
+   * Set when the page needs it to make its request, such as search's `query`. Reset in
+   * the request panel keeps it.
+   */
+  isRequired?: boolean;
 };
 
 export type QueryParam = BooleanParam | ChoiceParam | IntegerParam | TextParam;
