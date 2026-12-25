@@ -47,6 +47,19 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
 
+#### Reporting Views to FUMS
+
+API.Bible requires web apps to report each view of Scripture to its [Fair Use Management System](https://docs.api.bible/resources/fair-use) (FUMS), so publishers know how their Bibles are read. Every response with Scripture content (verses, chapters, sections, passages and search) carries a token in `meta.fumsToken`, and the app sends that token from the browser each time the Scripture is shown:
+
+- The [root layout](./app/layout.tsx) loads API.Bible's FUMS script and the shim from the FUMS docs, which queues reports until the script has loaded. The script makes the anonymous device and session IDs itself. This demo has no logged-in users, so it sets no user ID.
+- Each page that shows Scripture renders one line, passing on the token from its response:
+
+```tsx
+<FumsReport token={response.meta?.fumsToken} />
+```
+
+[FumsReport](./components/FumsReport.tsx) calls `fums("trackView", token)` once each time the page is shown. It runs in the browser, so a page served from a cache still reports every view. The details are in [fums.ts](./utils/fums.ts).
+
 #### Structure
 
 As mentioned earlier, the structure of this app is designed to mimic the API. Where an API endpoint exists, a page exists with details on the endpoint and the result of the API call. If you want more details on a specific page, you can search the [app](./app/) directory. We will also provide a quick guide below:
@@ -105,5 +118,4 @@ Unit tests live in [tests](./tests/), at the same path as the file they test: [u
 
 This application is still a work in progress. In the near future we hope to provide the following features:
 
-1. [FUMS](https://docs.api.bible/resources/fair-use) integration
-2. Audio Bible support
+1. Audio Bible support
