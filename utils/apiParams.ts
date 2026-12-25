@@ -1,0 +1,56 @@
+import type {
+  ContentRenderingParams,
+  SearchParams,
+} from "@americanbible/api-bible-sdk";
+import type { QuerySpec } from "./readQuery";
+
+//The query parameters readers can change, with the types, choices and defaults the API
+//reference gives them (https://rest.api.bible/v1/swagger.json, version 1.6.3). Where the
+//reference sets no limit, the demo sets one, noted below.
+
+/**
+ * The parameters that format verse content, shared by the chapter, verse, passage and
+ * section endpoints. See the [Verse Content Guide](https://docs.api.bible/guides/verses#verse-content).
+ *
+ * `parallels` isn't here yet: the pages don't show parallel verses.
+ */
+export const contentParamSpec: QuerySpec<ContentRenderingParams> = {
+  contentType: {
+    type: "choice",
+    choices: ["html", "json", "text"],
+    apiDefault: "html",
+  },
+  includeNotes: { type: "boolean", apiDefault: false },
+  includeTitles: { type: "boolean", apiDefault: true },
+  includeChapterNumbers: { type: "boolean", apiDefault: false },
+  includeVerseNumbers: { type: "boolean", apiDefault: true },
+  includeVerseSpans: { type: "boolean", apiDefault: false },
+};
+
+/**
+ * The parameters of the search endpoint. See the [Search Guide](https://docs.api.bible/guides/search).
+ */
+export const searchParamSpec: QuerySpec<SearchParams> = {
+  //The reference sets no maximum length; 200 characters is the demo's
+  query: { type: "text", maxLength: 200, example: "love,world" },
+  //The reference sets no maximum; 100 results is the demo's
+  limit: { type: "integer", min: 1, max: 100, apiDefault: 10 },
+  offset: { type: "integer", min: 0, apiDefault: 0 },
+  sort: {
+    type: "choice",
+    choices: ["relevance", "canonical", "reverse-canonical"],
+    apiDefault: "relevance",
+  },
+  range: {
+    type: "text",
+    maxLength: 200,
+    pattern: /^[A-Za-z0-9.-]+(,[A-Za-z0-9.-]+)*$/,
+    patternHint: "passage IDs separated by commas, such as GEN.1.1-EXO.1.1",
+    example: "GEN.1.1-EXO.1.1",
+  },
+  fuzziness: {
+    type: "choice",
+    choices: ["AUTO", "0", "1", "2"],
+    apiDefault: "AUTO",
+  },
+};
