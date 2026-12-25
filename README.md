@@ -58,7 +58,7 @@ API.Bible requires web apps to report each view of Scripture to its [Fair Use Ma
 <FumsReport token={response.meta?.fumsToken} />
 ```
 
-[FumsReport](./components/FumsReport.tsx) calls `fums("trackView", token)` once each time the page is shown. It runs in the browser, so a page served from a cache still reports every view. The details are in [fums.ts](./utils/fums.ts).
+[FumsReport](./components/FumsReport.tsx) calls `fums("trackView", token)` once each time the page is shown, including when the browser restores it from its back/forward cache. It runs in the browser, so a page served from a cache still reports every view. The details are in [fums.ts](./utils/fums.ts).
 
 #### Structure
 

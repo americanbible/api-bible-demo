@@ -69,4 +69,30 @@ describe("FumsReport", () => {
 
     expect(fums).toHaveBeenCalledTimes(2);
   });
+
+  it("reports again when the browser restores the page from its back/forward cache", () => {
+    render("token-1");
+    window.dispatchEvent(pageShow(true));
+
+    expect(fums).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports nothing more on a pageshow that isn't a restore", () => {
+    render("token-1");
+    window.dispatchEvent(pageShow(false));
+
+    expect(fums).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops listening for restores once the page is gone", () => {
+    render("token-1");
+    act(() => root.unmount());
+    root = createRoot(document.createElement("div"));
+    window.dispatchEvent(pageShow(true));
+
+    expect(fums).toHaveBeenCalledTimes(1);
+  });
 });
+
+const pageShow = (persisted: boolean) =>
+  new PageTransitionEvent("pageshow", { persisted });
