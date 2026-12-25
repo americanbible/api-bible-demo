@@ -5,9 +5,13 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
+import { bibleListParamSpec } from "@/utils/apiParams";
 import { demoBibles } from "@/utils/demoBibles";
+import { PageSearchParams, readQuery } from "@/utils/readQuery";
 
-export const dynamic = "force-static";
+type BiblesPageProps = {
+  searchParams: Promise<PageSearchParams>;
+};
 
 /**
  * Bibles page of the application. Provides the list of Bibles this application has access to.
@@ -15,10 +19,15 @@ export const dynamic = "force-static";
  *
  * See our [Bibles Guide](https://docs.api.bible/guides/bibles) for more.
  */
-export default async function BiblesPage() {
+export default async function BiblesPage(props: BiblesPageProps) {
+  //Read the filters a reader set in the page's URL, such as `?language=eng`
+  const query = readQuery(bibleListParamSpec, await props.searchParams);
+  const options: BibleListParams = { ...query.options };
   //Fetch bibles from the `/bibles` endpoint, limited to the demo's Bibles with `ids`
-  const options: BibleListParams = { ids: demoBibles.map(({ id }) => id) };
-  const response = await client.bibles.list(options);
+  const response = await client.bibles.list({
+    ...options,
+    ids: demoBibles.map(({ id }) => id),
+  });
   const bibles = response.data;
 
   return (
@@ -51,7 +60,8 @@ export default async function BiblesPage() {
             title="List Bibles"
             //Shown without `ids`, so readers see the request they would make for their
             //own Bibles rather than the demo's long list of IDs
-            request={{ sdkMethod: "bibles.list", path: "/bibles" }}
+            request={{ sdkMethod: "bibles.list", path: "/bibles", options }}
+            query={query}
             response={response}
           >
             <p>
@@ -70,7 +80,9 @@ export default async function BiblesPage() {
               versions, while the <b>Pro Plan</b> may include more licensed
               translations. See our{" "}
               <a href="https://api.bible/bibles">Bible Versions Table</a> for
-              more information.
+              more information. To narrow the list, set a <code>language</code>,{" "}
+              <code>abbreviation</code> or <code>name</code> above and send the
+              request.
             </p>
           </RequestPanel>
         }

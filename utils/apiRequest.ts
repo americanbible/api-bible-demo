@@ -59,7 +59,7 @@ function sentOptions(options: object = {}): [string, QueryValue][] {
  * The SDK sends its camelCase options as kebab-case query parameters,
  * so `includeVerseSpans` becomes `include-verse-spans`
  */
-const toQueryName = (option: string) =>
+export const toQueryName = (option: string) =>
   option.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
 /**

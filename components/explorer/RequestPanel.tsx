@@ -4,19 +4,37 @@ import {
   ApiRequest,
   curlCommand,
   queryParams,
+  toQueryName,
   requestUrl,
   sdkSnippet,
 } from "@/utils/apiRequest";
 import { codeColors } from "@/utils/codeColors";
 import { CodeLanguage, highlight } from "@/utils/highlight";
+import { QueryParam, QueryError } from "@/utils/readQuery";
 import { CopyButton } from "./CopyButton";
 import { JsonView } from "./JsonView";
+import { QueryControl, QueryErrors } from "./QueryControl";
+import { QueryForm } from "./QueryForm";
 import { Tab, Tabs } from "./Tabs";
+
+/**
+ * The query parameters a reader can change, and the values in the page's URL that
+ * weren't sent: the `spec` and `errors` of `readQuery`
+ */
+export type EditableQuery = {
+  spec: object;
+  errors: readonly QueryError[];
+};
 
 type RequestPanelProps = {
   title: string;
   /** The request this page made. Pages that make no request leave it out. */
   request?: ApiRequest;
+  /**
+   * The query parameters readers can change, from `readQuery`. The controls show the
+   * values in `request.options`, which are the ones sent.
+   */
+  query?: EditableQuery;
   /** What the SDK returned for the request, shown in the Response tab */
   response?: unknown;
   /** How the request works, with links to the guides */
@@ -30,6 +48,7 @@ type RequestPanelProps = {
 export const RequestPanel = ({
   title,
   request,
+  query,
   response,
   children,
 }: RequestPanelProps) => {
@@ -49,7 +68,18 @@ export const RequestPanel = ({
         {request && (
           <>
             <RequestUrl request={request} />
-            <ParamsTable request={request} />
+            {query ? (
+              //A new key on each request resets the controls to the values sent
+              <QueryForm
+                key={requestUrl(request)}
+                resetSearch={resetSearch(request, query)}
+              >
+                <QueryErrors errors={query.errors} />
+                <ParamsTable request={request} query={query} />
+              </QueryForm>
+            ) : (
+              <ParamsTable request={request} />
+            )}
           </>
         )}
 
@@ -97,21 +127,44 @@ const RequestUrl = ({ request }: { request: ApiRequest }) => {
   );
 };
 
+type ParamRow = {
+  name: string;
+  /** The value sent, or `undefined` if the request left the parameter out */
+  value?: string;
+  isPath: boolean;
+  /** Set for a parameter readers can change */
+  param?: QueryParam;
+};
+
 /**
- * Every path and query parameter the request sent
+ * Every path and query parameter the request sent, and each one readers can change,
+ * whether it was sent or not
  */
-const ParamsTable = ({ request }: { request: ApiRequest }) => {
-  const rows = [
+const ParamsTable = ({
+  request,
+  query,
+}: {
+  request: ApiRequest;
+  query?: EditableQuery;
+}) => {
+  const sent = new Map(queryParams(request));
+  const editable = Object.entries(query?.spec ?? {}).map(
+    ([option, param]: [string, QueryParam]) => {
+      const name = toQueryName(option);
+      return { name, value: sent.get(name), isPath: false, param };
+    },
+  );
+  const rows: ParamRow[] = [
     ...Object.entries(request.pathParams ?? {}).map(([name, value]) => ({
       name,
       value,
       isPath: true,
     })),
-    ...queryParams(request).map(([name, value]) => ({
-      name,
-      value,
-      isPath: false,
-    })),
+    ...editable,
+    //Options the page sends that readers can't change
+    ...[...sent]
+      .filter(([name]) => !editable.some((row) => row.name === name))
+      .map(([name, value]) => ({ name, value, isPath: false })),
   ];
 
   if (rows.length === 0) {
@@ -131,21 +184,59 @@ const ParamsTable = ({ request }: { request: ApiRequest }) => {
         </tr>
       </thead>
       <tbody className="font-mono text-xs">
-        {rows.map(({ name, value, isPath }) => (
+        {rows.map(({ name, value, isPath, param }) => (
           <tr key={name} className="border-t border-slate-800">
-            <td className="py-1.5 pr-4 align-top whitespace-nowrap">
-              <span className={isPath ? "text-blue-300" : ""}>{name}</span>
+            <td className="py-1.5 pr-4 align-middle whitespace-nowrap">
+              {param ? (
+                <label htmlFor={controlId(name)}>{name}</label>
+              ) : (
+                <span className={isPath ? "text-blue-300" : ""}>{name}</span>
+              )}
               {isPath && (
                 <span className="ml-2 font-sans text-slate-400">path</span>
               )}
             </td>
-            <td className="py-1.5 break-all">{value}</td>
+            <td className="py-1.5 break-all">
+              {param ? (
+                <QueryControl
+                  id={controlId(name)}
+                  name={name}
+                  param={param}
+                  value={value}
+                  error={query?.errors.find((error) => error.name === name)}
+                />
+              ) : (
+                value
+              )}
+            </td>
           </tr>
         ))}
       </tbody>
     </table>
   );
 };
+
+/**
+ * The query string Reset goes to: only the parameters the page needs to make its
+ * request, such as search's `query`, so the page sends its own choices for the rest
+ */
+export function resetSearch(request: ApiRequest, query: EditableQuery): string {
+  const sent = new Map(queryParams(request));
+  const search = new URLSearchParams();
+  for (const [option, param] of Object.entries(query.spec) as [
+    string,
+    QueryParam,
+  ][]) {
+    const value = sent.get(toQueryName(option));
+    if (param.type === "text" && param.isRequired && value) {
+      search.set(toQueryName(option), value);
+    }
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
+const controlId = (name: string) => `query-${name}`;
 
 type RequestExamplesProps = {
   request: ApiRequest;
@@ -172,7 +263,16 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     tabs.push({
       id: "response",
       label: "Response",
-      content: <JsonView value={response} />,
+      content: (
+        <>
+          {/* utils/api.ts keeps each successful response for API_CACHE_SECONDS */}
+          <p className="px-5 pt-4 text-xs text-slate-400">
+            Responses are cached for up to a day, so this one may not be fresh
+            from the API.
+          </p>
+          <JsonView value={response} />
+        </>
+      ),
     });
   }
 

@@ -3,15 +3,17 @@ import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
+import { ParallelContent } from "@/components/ParallelContent";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
-import { client, orNotFound } from "@/utils/api";
+import { client, withParallels } from "@/utils/api";
+import { contentParamSpec } from "@/utils/apiParams";
 import { getDemoBible } from "@/utils/getDemoBible";
-
-export const dynamic = "force-static";
+import { PageSearchParams, readQuery } from "@/utils/readQuery";
 
 type PassagePageProps = {
   params: Promise<{ bibleId: string; passageId: string }>;
+  searchParams: Promise<PageSearchParams>;
 };
 
 /**
@@ -24,14 +26,21 @@ export default async function PassagePage(props: PassagePageProps) {
 
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
-  //Fetch a single passage from the `/bibles/{bibleId}/passages/{passageId}` endpoint
+  //Read the content options a reader set in the page's URL, such as `?content-type=text`
+  const query = readQuery(contentParamSpec, await props.searchParams);
+  //Fetch a single passage from the `/bibles/{bibleId}/passages/{passageId}` endpoint.
+  //The URL's options replace the demo's own choices.
   const options: PassageGetParams = {
     contentType: "html",
     includeVerseSpans: true,
+    ...query.options,
   };
-  const response = await orNotFound(
+  //The API refuses the whole request if it can't use a Bible in `parallels`, so
+  //`withParallels` then makes it again without them and notes why for the panel
+  const fetched = await withParallels(query, options, (options) =>
     client.passages.get(bibleId, passageId, options),
   );
+  const response = fetched.response;
   const passage = response.data;
   const reference = passage.reference ?? passage.id;
 
@@ -60,16 +69,24 @@ export default async function PassagePage(props: PassagePageProps) {
 
       <ExplorerLayout
         result={
-          <ResultCard
-            caption={
-              <>
-                Rendered from <code>data.content</code> with scripture-styles
-              </>
-            }
-            footer={passage.copyright}
-          >
-            <ScriptureContent content={passage.content} />
-          </ResultCard>
+          <div className="flex flex-col gap-4">
+            <ResultCard
+              caption={
+                <>
+                  Rendered from <code>data.content</code>
+                  {options.contentType === "html" && " with scripture-styles"}
+                </>
+              }
+              footer={passage.copyright}
+            >
+              <ScriptureContent
+                content={passage.content}
+                contentType={options.contentType}
+              />
+            </ResultCard>
+            {/* The same verses from the Bibles named in `parallels`, if any */}
+            <ParallelContent data={passage} contentType={options.contentType} />
+          </div>
         }
         request={
           <RequestPanel
@@ -78,8 +95,9 @@ export default async function PassagePage(props: PassagePageProps) {
               sdkMethod: "passages.get",
               path: "/bibles/{bibleId}/passages/{passageId}",
               pathParams: { bibleId, passageId },
-              options,
+              options: fetched.options,
             }}
+            query={fetched.query}
             response={response}
           >
             <p>
@@ -101,7 +119,8 @@ export default async function PassagePage(props: PassagePageProps) {
             <p>
               Tip: This endpoint also returns verse content in the{" "}
               <code>content</code> field. The query parameters set how that
-              content is formatted; see our{" "}
+              content is formatted: change them above and send the request to
+              see the difference. See our{" "}
               <a href="https://docs.api.bible/guides/verses#verse-content">
                 Verse Content Guide
               </a>{" "}
