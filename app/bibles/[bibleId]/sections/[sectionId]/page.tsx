@@ -9,12 +9,19 @@ import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
 import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type SectionPageProps = {
   params: Promise<{ bibleId: string; sectionId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: SectionPageProps) {
+  const { bibleId, sectionId } = await props.params;
+  return bibleMetadata(bibleId, sectionId);
+}
 
 /**
  * Single section page. Renders resulting section verse content.

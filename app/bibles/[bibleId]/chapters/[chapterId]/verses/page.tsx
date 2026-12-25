@@ -7,12 +7,19 @@ import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
 import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type VersesListPageProps = {
   params: Promise<{ bibleId: string; chapterId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: VersesListPageProps) {
+  const { bibleId, chapterId } = await props.params;
+  return bibleMetadata(bibleId, `${chapterId} verses`);
+}
 
 /**
  * Verses list page. Renders the full list of verses for the given chapter of the Bible.

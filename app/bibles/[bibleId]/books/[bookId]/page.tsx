@@ -10,12 +10,19 @@ import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
 import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type BookPageProps = {
   params: Promise<{ bibleId: string; bookId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: BookPageProps) {
+  const { bibleId, bookId } = await props.params;
+  return bibleMetadata(bibleId, bookId);
+}
 
 /**
  * Single book page. Renders the book's details and links to its chapters and sections.

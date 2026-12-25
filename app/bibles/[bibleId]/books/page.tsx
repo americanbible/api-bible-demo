@@ -8,12 +8,19 @@ import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type BooksListPageProps = {
   params: Promise<{ bibleId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: BooksListPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Books");
+}
 
 /**
  * Books list page. Renders the full list of books for a given Bible.

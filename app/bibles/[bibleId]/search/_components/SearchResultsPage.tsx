@@ -16,6 +16,7 @@ import { client } from "@/utils/api";
 import { contentLanguage } from "@/utils/contentLanguage";
 import { formatCount, formatNumber, formatNumberRange } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 type SearchResultsPageProps = {
   bibleId: string;
@@ -33,6 +34,21 @@ const PAGE_SIZE = 10;
 export function toPageNumber(value: string | string[] | undefined): number {
   const page = Number(Array.isArray(value) ? value[0] : value);
   return Number.isSafeInteger(page) && page >= 0 ? page : 0;
+}
+
+/**
+ * The tab's title for a page of search results: "Search “Aaron”, page 2 · engKJV"
+ */
+export function searchMetadata(
+  bibleId: string,
+  page: number,
+  searchValue: string,
+) {
+  const label = `Search “${searchValue}”`;
+  return bibleMetadata(
+    bibleId,
+    page > 0 ? `${label}, page ${page + 1}` : label,
+  );
 }
 
 /**

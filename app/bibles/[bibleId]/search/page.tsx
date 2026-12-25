@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
@@ -20,6 +21,12 @@ const exampleSearches = [
   { query: "wo*d", path: "wildcard", kind: "A wildcard" },
   { query: "John 3:16-19", path: "verse-range", kind: "A verse range" },
 ];
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: SearchPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Search");
+}
 
 /**
  * Search selection page. Provides a list of preselected search options for the user to test out our search functionality.

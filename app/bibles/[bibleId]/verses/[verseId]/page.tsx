@@ -8,12 +8,19 @@ import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type VersePageProps = {
   params: Promise<{ bibleId: string; verseId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: VersePageProps) {
+  const { bibleId, verseId } = await props.params;
+  return bibleMetadata(bibleId, verseId);
+}
 
 /**
  * Single verse page. Renders resulting verse content.

@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
@@ -40,6 +41,12 @@ const formatDate = (timestamp: string) => {
 type BiblePageProps = {
   params: Promise<{ bibleId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: BiblePageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId);
+}
 
 /**
  * Single Bible page. Renders the Bible's details and links to its books, passages and search.

@@ -11,12 +11,19 @@ import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
 import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type ChapterPageProps = {
   params: Promise<{ bibleId: string; chapterId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: ChapterPageProps) {
+  const { bibleId, chapterId } = await props.params;
+  return bibleMetadata(bibleId, chapterId);
+}
 
 /**
  * Single chapter page. Renders resulting chapter verse content.
