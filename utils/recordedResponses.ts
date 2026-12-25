@@ -55,19 +55,65 @@ export function responseKey(url: string): string {
 const recorded = cache(() => new Map<string, RecordedResponse>());
 
 /**
+ * The largest body recorded: the SDK's own limit, `maxResponseBytes`, by default. The
+ * SDK rejects a larger response, so there's nothing for the page to show.
+ */
+const MAX_RECORDED_BYTES = 10 * 1024 * 1024;
+
+/**
  * Records a response the API sent for `url`. It reads a copy of the body, so the
- * response itself can still be read.
+ * response itself can still be read, and records nothing if the body is larger than
+ * `maxBytes`. The copy is read before the SDK applies its own limit, so this one
+ * stops a large body from being read into memory.
  */
 export async function recordResponse(
   url: string,
   response: Response,
+  maxBytes = MAX_RECORDED_BYTES,
 ): Promise<void> {
+  const body = await readText(response.clone(), maxBytes);
+  if (body === undefined) {
+    return;
+  }
   recorded().set(responseKey(url), {
     status: response.status,
     statusText: response.statusText,
     headers: shownHeaders(response.headers),
-    body: await response.clone().text(),
+    body,
   });
+}
+
+/**
+ * The response's body as text, or `undefined` if it is larger than `maxBytes`, in
+ * which case reading stops there
+ */
+async function readText(
+  response: Response,
+  maxBytes: number,
+): Promise<string | undefined> {
+  const reader = response.body?.getReader();
+  if (!reader) {
+    return "";
+  }
+  //Decoding as the chunks arrive keeps a character split between two chunks whole
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) {
+      break;
+    }
+    size += value.byteLength;
+    if (size > maxBytes) {
+      //Not awaited: a copy's cancel settles only when the response itself has been
+      //read, which the SDK does after this returns
+      reader.cancel().catch(() => {});
+      return undefined;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
 }
 
 /**

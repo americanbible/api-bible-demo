@@ -91,6 +91,23 @@ describe("recordResponse", () => {
     await expect(response.json()).resolves.toEqual({ data: 1 });
   });
 
+  it("records nothing for a body over the limit, which can still be read", async () => {
+    const response = apiResponse('{"data":"0123456789"}');
+    await recordResponse(url, response, 10);
+    expect(findResponse(url)).toBeUndefined();
+    await expect(response.text()).resolves.toBe('{"data":"0123456789"}');
+  });
+
+  it("records a body as text, whatever its characters", async () => {
+    await recordResponse(url, apiResponse('{"name":"Ἐν ἀρχῇ 起初"}'));
+    expect(findResponse(url)?.body).toBe('{"name":"Ἐν ἀρχῇ 起初"}');
+  });
+
+  it("records an empty body", async () => {
+    await recordResponse(url, new Response(null, { status: 204 }));
+    expect(findResponse(url)).toMatchObject({ status: 204, body: "" });
+  });
+
   it("finds nothing for a URL that wasn't requested", async () => {
     await recordResponse(url, apiResponse("{}"));
     expect(findResponse(url.replace("a=1", "a=2"))).toBeUndefined();
