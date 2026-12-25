@@ -59,6 +59,8 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
 
+The Response tab shows the response as the API sent it: its status, a few of its headers, and its body, shortened, with a button to show all of it. The client's `fetch` records each response in a store that lasts for one render ([recordedResponses.ts](./utils/recordedResponses.ts)), and the panel finds its request's response there by URL, so pages don't pass it along. It says when the API sent the response, from its `Date` header, which a response from the data cache keeps. It doesn't say how long the request took: Next.js serves a cached response the same way as a fresh one, so a time could be the cache's rather than the API's. If no response was recorded, the tab shows the `response` the page passed, as the SDK returned it. Only the headers listed in `SHOWN_HEADERS` and the rate-limit headers are shown, and the request's headers, which hold the API key, are never recorded.
+
 #### Changing a Request's Parameters
 
 On the chapter and search pages, readers can change the request's query parameters in the panel's parameter table and send it again. The values go in the page's URL under the API's names for them, so `/bibles/{bibleId}/chapters/JHN.3?content-type=text&include-notes=false` is a link to that request. The page reads them with `readQuery` and spreads them over its own choices:

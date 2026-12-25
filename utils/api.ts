@@ -4,6 +4,7 @@ import {
   NotFoundError,
 } from "@americanbible/api-bible-sdk";
 import { notFound } from "next/navigation";
+import { recordResponse } from "./recordedResponses";
 
 //How long an API response is kept in the Next.js data cache, in seconds
 export const API_CACHE_SECONDS = 60 * 60 * 24;
@@ -15,9 +16,18 @@ export const client = createBibleClient({
   retry: { maxAttempts: 1 },
   //Pages render on every request, so each successful response is kept for a day
   //rather than calling the API again. Errors aren't kept. Each URL and API key has
-  //its own entry.
-  fetch: (input, init) =>
-    fetch(input, { ...init, next: { revalidate: API_CACHE_SECONDS } }),
+  //its own entry. Each response is also recorded for the page's Response tab.
+  fetch: async (input, init) => {
+    const response = await fetch(input, {
+      ...init,
+      next: { revalidate: API_CACHE_SECONDS },
+    });
+    await recordResponse(
+      input instanceof Request ? input.url : String(input),
+      response,
+    );
+    return response;
+  },
 });
 
 /**
