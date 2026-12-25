@@ -6,10 +6,13 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { contentParamSpec } from "@/utils/apiParams";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { PageSearchParams, queryString, readQuery } from "@/utils/readQuery";
 
 type VersePageProps = {
   params: Promise<{ bibleId: string; verseId: string }>;
+  searchParams: Promise<PageSearchParams>;
 };
 
 /**
@@ -22,10 +25,14 @@ export default async function VersePage(props: VersePageProps) {
 
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
-  //Fetch a single verse from the `/bibles/{bibleId}/verses/{verseId}` endpoint
+  //Read the content options a reader set in the page's URL, such as `?content-type=text`
+  const query = readQuery(contentParamSpec, await props.searchParams);
+  //Fetch a single verse from the `/bibles/{bibleId}/verses/{verseId}` endpoint.
+  //The URL's options replace the demo's own choices.
   const options: VerseGetParams = {
     contentType: "html",
     includeVerseSpans: true,
+    ...query.options,
   };
   const response = await orNotFound(
     client.verses.get(bibleId, verseId, options),
@@ -55,7 +62,7 @@ export default async function VersePage(props: VersePageProps) {
             previous={
               verse.previous?.id
                 ? {
-                    href: `/bibles/${bibleId}/verses/${verse.previous.id}`,
+                    href: `/bibles/${bibleId}/verses/${verse.previous.id}${queryString(query)}`,
                     label: verse.previous.id,
                   }
                 : undefined
@@ -63,7 +70,7 @@ export default async function VersePage(props: VersePageProps) {
             next={
               verse.next?.id
                 ? {
-                    href: `/bibles/${bibleId}/verses/${verse.next.id}`,
+                    href: `/bibles/${bibleId}/verses/${verse.next.id}${queryString(query)}`,
                     label: verse.next.id,
                   }
                 : undefined
@@ -77,12 +84,16 @@ export default async function VersePage(props: VersePageProps) {
           <ResultCard
             caption={
               <>
-                Rendered from <code>data.content</code> with scripture-styles
+                Rendered from <code>data.content</code>
+                {options.contentType === "html" && " with scripture-styles"}
               </>
             }
             footer={verse.copyright}
           >
-            <ScriptureContent content={verse.content} />
+            <ScriptureContent
+              content={verse.content}
+              contentType={options.contentType}
+            />
           </ResultCard>
         }
         request={
@@ -94,6 +105,7 @@ export default async function VersePage(props: VersePageProps) {
               pathParams: { bibleId, verseId },
               options,
             }}
+            query={query}
             response={response}
           >
             <p>
@@ -106,7 +118,8 @@ export default async function VersePage(props: VersePageProps) {
             <p>
               Tip: This endpoint also returns verse content in the{" "}
               <code>content</code> field. The query parameters set how that
-              content is formatted; see our{" "}
+              content is formatted: change them above and send the request to
+              see the difference. See our{" "}
               <a href="https://docs.api.bible/guides/verses#verse-content">
                 Verse Content Guide
               </a>{" "}
