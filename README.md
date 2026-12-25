@@ -86,6 +86,19 @@ npm run dev
 
 5. (optional) For demo purposes, the list of Bibles shown in the live demo app has been limited to the ones listed in [demoBibles.ts](./utils/demoBibles.ts). That list is used by the [Bibles page](./app/bibles/page.tsx) (as its `ids` option), by [getDemoBible.ts](./utils/getDemoBible.ts) and by the [BibleLayout](./app/bibles/[bibleId]/layout.tsx), which turns away any other Bible. To see every Bible you have access to, remove the `ids` option and the layout, and fetch each page's Bible with `client.bibles.get` instead of `getDemoBible`.
 
+#### Checks
+
+These need no API key and make no calls to the API. CI runs the first three on every pull request.
+
+```sh
+npm run lint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest, once
+npm run test:watch  # Vitest, rerunning on each change
+```
+
+Unit tests live in [tests](./tests/), at the same path as the file they test: [utils/apiRequest.ts](./utils/apiRequest.ts) is tested by [tests/utils/apiRequest.test.ts](./tests/utils/apiRequest.test.ts). Add a test as `tests/<path>/<name>.test.ts`; the settings are in [vitest.config.mts](./vitest.config.mts).
+
 ### Future Updates
 
 This application is still a work in progress. In the near future we hope to provide the following features:
