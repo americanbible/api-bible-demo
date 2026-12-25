@@ -5,7 +5,7 @@ import { BreadcrumbItem, Breadcrumbs } from "./Breadcrumbs";
 
 type PageHeaderProps = {
   breadcrumbs: BreadcrumbItem[];
-  title: string;
+  title: ReactNode;
   /** The Bible this page reads from, shown under the title with a link to choose another */
   bible?: Bible;
   /**

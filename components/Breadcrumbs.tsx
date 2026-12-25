@@ -1,7 +1,7 @@
 import Link from "next/link";
-import React from "react";
+import { ReactNode } from "react";
 
-export type BreadcrumbItem = { title: string; href?: string };
+export type BreadcrumbItem = { title: ReactNode; href?: string };
 
 type BreadcrumbsProps = {
   items: BreadcrumbItem[];
@@ -18,7 +18,7 @@ export const Breadcrumbs = ({ items }: BreadcrumbsProps) => {
         {items.map(({ title, href }, i) => {
           const isCurrent = i === items.length - 1;
           return (
-            <li key={title + i} className="flex items-center gap-1.5">
+            <li key={i} className="flex items-center gap-1.5">
               {isCurrent ? (
                 <span aria-current="page" className="text-slate-900">
                   {title}
