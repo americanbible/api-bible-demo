@@ -61,7 +61,7 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 #### Changing a Request's Parameters
 
-On the chapter and search pages, readers can change the request's query parameters in the panel's parameter table and send it again. The values go in the page's URL under the API's names for them, so `/bibles/{bibleId}/chapters/JHN.3?content-type=text&include-notes=false` is a link to that request. The page reads them with `readQuery` and spreads them over its own choices:
+On every page whose endpoint takes query parameters, readers can change the request's query parameters in the panel's parameter table and send it again. The values go in the page's URL under the API's names for them, so `/bibles/{bibleId}/chapters/JHN.3?content-type=text&include-notes=false` is a link to that request. The page reads them with `readQuery` and spreads them over its own choices:
 
 ```tsx
 const query = readQuery(contentParamSpec, await props.searchParams);
@@ -72,7 +72,9 @@ const options: ChapterGetParams = {
 };
 ```
 
-and passes `query={query}` to the `RequestPanel`, whose controls then show the options sent. [apiParams.ts](./utils/apiParams.ts) lists each endpoint's parameters with the types, choices and ranges the API reference gives them, and [readQuery.ts](./utils/readQuery.ts) checks each value against them: one the API wouldn't accept isn't sent, and the panel says why.
+and passes `query={query}` to the `RequestPanel`, whose controls then show the options sent. [apiParams.ts](./utils/apiParams.ts) lists each endpoint's parameters with the types, choices and ranges the API reference gives them, and [readQuery.ts](./utils/readQuery.ts) checks each value against them: one the API wouldn't accept isn't sent, and the panel says why. A list, such as `parallels`, is written with commas between its IDs, as the API takes it: `?parallels=de4e12af7f28f599-01,9879dbb7cfe39e4d-01`.
+
+The SDK 2.0.2 can't send `use-org-id` (verses and passages) or `features` (`/bibles`), so those aren't editable. The Bibles list keeps sending the demo's own `ids`.
 
 #### Structure
 
