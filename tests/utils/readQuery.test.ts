@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { contentParamSpec, searchParamSpec } from "@/utils/apiParams";
-import { queryString, readQuery } from "@/utils/readQuery";
+import { QuerySpec, queryString, readQuery } from "@/utils/readQuery";
+
+const listSpec: QuerySpec<{ ids?: string[] }> = {
+  ids: {
+    type: "list",
+    maxItems: 2,
+    itemPattern: /^[a-z0-9-]+$/,
+    itemHint: "made of letters, digits and hyphens",
+  },
+};
 
 describe("readQuery", () => {
   it("reads each parameter under the API's name for it", () => {
@@ -100,6 +109,40 @@ describe("readQuery", () => {
     });
     expect(query.options).toEqual({ query: "love", sort: "canonical" });
     expect(query.errors.map(({ name }) => name)).toEqual(["limit"]);
+  });
+});
+
+describe("readQuery with a list", () => {
+  it("splits it at commas and trims each ID", () => {
+    expect(readQuery(listSpec, { ids: "a-01, b-02" }).options).toEqual({
+      ids: ["a-01", "b-02"],
+    });
+  });
+
+  it("rejects too many IDs", () => {
+    expect(readQuery(listSpec, { ids: "a,b,c" })).toMatchObject({
+      options: {},
+      errors: [
+        { name: "ids", value: "a,b,c", message: "must have at most 2 IDs" },
+      ],
+    });
+  });
+
+  it("rejects an empty or malformed ID", () => {
+    for (const value of [",b", "a,", "a b", "A"]) {
+      expect(readQuery(listSpec, { ids: value }).errors).toEqual([
+        {
+          name: "ids",
+          value,
+          message:
+            "must be IDs separated by commas, each made of letters, digits and hyphens",
+        },
+      ]);
+    }
+  });
+
+  it("is written back with commas", () => {
+    expect(queryString(readQuery(listSpec, { ids: "a,b" }))).toBe("?ids=a%2Cb");
   });
 });
 

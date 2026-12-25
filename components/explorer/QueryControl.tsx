@@ -31,7 +31,9 @@ export const QueryControl = ({
     ? { "aria-invalid": true, "aria-describedby": errorId(name) }
     : {};
   const apiDefault =
-    param.type === "text" ? undefined : param.apiDefault?.toString();
+    param.type === "text" || param.type === "list"
+      ? undefined
+      : param.apiDefault?.toString();
 
   if (param.type === "boolean" || param.type === "choice") {
     const choices =
@@ -69,7 +71,7 @@ export const QueryControl = ({
       //Shows the value sent, or else a rejected one so the reader can correct it
       defaultValue={value ?? error?.value ?? ""}
       placeholder={
-        param.type === "text"
+        param.type === "text" || param.type === "list"
           ? param.example
           : apiDefault !== undefined
             ? `API default: ${apiDefault}`

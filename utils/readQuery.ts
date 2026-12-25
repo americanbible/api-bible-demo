@@ -47,21 +47,38 @@ export type TextParam = {
   isRequired?: boolean;
 };
 
-export type QueryParam = BooleanParam | ChoiceParam | IntegerParam | TextParam;
+/**
+ * A list of IDs, written in the URL with commas between them, as the API takes it:
+ * `?parallels=de4e12af7f28f599-01,9879dbb7cfe39e4d-01`. Each ID must match `itemPattern`.
+ */
+export type ListParam = {
+  type: "list";
+  maxItems: number;
+  itemPattern: RegExp;
+  /** Says what `itemPattern` accepts, as the end of "…, each made of …" */
+  itemHint: string;
+  /** Shown as the placeholder of an empty text box */
+  example?: string;
+};
+
+export type QueryParam =
+  BooleanParam | ChoiceParam | IntegerParam | TextParam | ListParam;
 
 /**
  * The kind of parameter that fits an SDK option's type. The brackets stop TypeScript
  * from splitting `boolean` into `true` and `false`.
  */
-type ParamFor<Value> = [Value] extends [boolean]
-  ? BooleanParam
-  : [Value] extends [number]
-    ? IntegerParam
-    : [Value] extends [string]
-      ? string extends Value
-        ? TextParam
-        : ChoiceParam<Value>
-      : never;
+type ParamFor<Value> = [Value] extends [readonly string[]]
+  ? ListParam
+  : [Value] extends [boolean]
+    ? BooleanParam
+    : [Value] extends [number]
+      ? IntegerParam
+      : [Value] extends [string]
+        ? string extends Value
+          ? TextParam
+          : ChoiceParam<Value>
+        : never;
 
 /**
  * The query parameters a page lets readers change, keyed by SDK option name, in the
@@ -99,7 +116,8 @@ export type Query<Options> = {
  */
 export type PageSearchParams = Record<string, string | string[] | undefined>;
 
-type Parsed = { value: boolean | number | string } | { error: string };
+type Parsed =
+  { value: boolean | number | string | string[] } | { error: string };
 
 /**
  * Reads a page's query parameters from its URL and checks each against what the API
@@ -110,7 +128,7 @@ export function readQuery<Options>(
   spec: QuerySpec<Options>,
   searchParams: PageSearchParams,
 ): Query<Options> {
-  const options: Record<string, boolean | number | string> = {};
+  const options: Record<string, boolean | number | string | string[]> = {};
   const errors: QueryError[] = [];
 
   for (const [option, param] of Object.entries(spec) as [
@@ -175,6 +193,19 @@ function parse(param: QueryParam, value: string): Parsed {
         };
       }
       return { value };
+
+    case "list": {
+      const items = value.split(",").map((item) => item.trim());
+      if (items.length > param.maxItems) {
+        return { error: `must have at most ${param.maxItems} IDs` };
+      }
+      if (!items.every((item) => param.itemPattern.test(item))) {
+        return {
+          error: `must be IDs separated by commas, each ${param.itemHint}`,
+        };
+      }
+      return { value: items };
+    }
   }
 }
 
