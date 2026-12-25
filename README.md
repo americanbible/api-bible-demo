@@ -23,6 +23,18 @@ Since this app is using NextJS, all API calls are made on the server-side. This 
 
 Caching requests also allows this app to throttle the number of API calls it makes in a given month. A full standard Bible has over 31,000 verses, so minimizing duplicate API calls is extremely important (especially during active development).
 
+#### Caching
+
+Pages render on every request, but the API isn't called on every request. The client in [api.ts](./utils/api.ts) asks Next.js to keep each successful response in its [data cache](https://nextjs.org/docs/app/guides/caching) for a day (`API_CACHE_SECONDS`), so repeat views of a page are served from the cache.
+
+- **What is cached:** successful (200) responses, keyed by URL and request headers. The headers include the API key, so each key has its own entries.
+- **What isn't:** errors such as 404, 401, 429 and 5xx. A page for an unknown ID calls the API each time it is viewed.
+- **Where:** in memory and in `.next/cache/fetch-cache`. On serverless hosting each instance has its own, short-lived copy. On a long-running `next start` the folder grows until the next deploy.
+- **Size:** Next.js doesn't cache a response over 2 MB. It is still shown; it is just fetched again on each view.
+- **Clearing it:** delete `.next/cache` or redeploy.
+
+The [Bibles page](./app/bibles/page.tsx) is the one exception: it is prerendered at build time and rebuilt at most once a day.
+
 #### How Each Page Shows Its Request
 
 Every page shows its result next to a panel describing the API request behind it: the URL it called, its parameters, a short guide, and the same request as a curl command, as SDK code and as the response it returned.
