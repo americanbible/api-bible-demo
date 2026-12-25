@@ -35,7 +35,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * Global layout for the application. Renders the site header above every page.
+ * Global layout for the application. Renders a link that skips to the page's content,
+ * then the site header above every page.
  *
  * There is deliberately no `<Suspense>` boundary around the page. With one, Next.js
  * sends the 200 status before a page finishes rendering, so a page that calls
@@ -53,8 +54,20 @@ export default function RootLayout({
       className={`${inter.variable} ${jetBrainsMono.variable} ${notoSerif.variable} antialiased`}
     >
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900">
+        {/* The first thing the keyboard reaches. It shows only while it has the focus. */}
+        <a
+          href="#main-content"
+          className="sr-only rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
+        >
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="mx-auto max-w-[1360px] px-4 pt-6 pb-24 sm:px-8">
+        {/* `tabIndex={-1}` lets the skip link move the focus here */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto max-w-[1360px] px-4 pt-6 pb-24 sm:px-8"
+        >
           {children}
         </main>
       </body>

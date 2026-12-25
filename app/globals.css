@@ -20,3 +20,19 @@
   --ss-font-serif: var(--font-serif);
   --ss-color-background: transparent;
 }
+
+/*
+ * A visible ring on whatever the keyboard focuses. Blue 600 has a contrast of at least
+ * 3:1 with every background here, light and dark (3.4:1 on the request panel's slate 900).
+ * It sits outside Tailwind's layers, so it also shows on controls whose classes turn the
+ * outline off.
+ */
+:focus-visible {
+  outline: 2px solid var(--color-blue-600);
+  outline-offset: 2px;
+}
+
+/* <main> takes the focus only from the skip link, and a ring around the whole page wouldn't help */
+main:focus-visible {
+  outline: none;
+}

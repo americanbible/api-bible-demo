@@ -38,7 +38,7 @@ export const ResultList = ({
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="text-slate-900">{title}</div>
               {info && (
-                <p className="font-mono text-xs text-slate-500">{info}</p>
+                <p className="font-mono text-xs text-slate-600">{info}</p>
               )}
             </div>
             <ChevronRight
