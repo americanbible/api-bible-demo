@@ -6,11 +6,14 @@ import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
+import { bookParamSpec } from "@/utils/apiParams";
 import { hasSections } from "@/utils/demoBibles";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { PageSearchParams, readQuery } from "@/utils/readQuery";
 
 type BookPageProps = {
   params: Promise<{ bibleId: string; bookId: string }>;
+  searchParams: Promise<PageSearchParams>;
 };
 
 /**
@@ -23,18 +26,25 @@ export default async function BookPage(props: BookPageProps) {
 
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
-  //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
-  const options: BookGetParams = { includeChapters: true };
+  //Read the options a reader set in the page's URL, such as `?include-chapters=false`
+  const query = readQuery(bookParamSpec, await props.searchParams);
+  //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint.
+  //The URL's options replace the demo's own choices.
+  const options: BookGetParams = { includeChapters: true, ...query.options };
   const response = await orNotFound(client.books.get(bibleId, bookId, options));
   const book = response.data;
-  const chapterCount = book.chapters?.length ?? 0;
+  //A book has chapters only when the request asks for them
+  const chapterCount = book.chapters?.length;
 
   return (
     <>
       <PageHeader
         title={book.name}
         bible={bible}
-        details={[`${chapterCount} chapters`, book.id]}
+        details={[
+          chapterCount !== undefined && `${chapterCount} chapters`,
+          book.id,
+        ]}
         breadcrumbs={[
           { title: "Bibles", href: "/bibles" },
           { title: bible.name, href: `/bibles/${bibleId}` },
@@ -81,6 +91,7 @@ export default async function BookPage(props: BookPageProps) {
               pathParams: { bibleId, bookId },
               options,
             }}
+            query={query}
             response={response}
           >
             <p>

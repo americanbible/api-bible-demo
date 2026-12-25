@@ -1,4 +1,6 @@
 import type {
+  BookGetParams,
+  BookListParams,
   ContentRenderingParams,
   SearchParams,
 } from "@americanbible/api-bible-sdk";
@@ -25,6 +27,23 @@ export const contentParamSpec: QuerySpec<ContentRenderingParams> = {
   includeChapterNumbers: { type: "boolean", apiDefault: false },
   includeVerseNumbers: { type: "boolean", apiDefault: true },
   includeVerseSpans: { type: "boolean", apiDefault: false },
+};
+
+/**
+ * The parameters of the endpoint that lists a Bible's books. See the
+ * [Books Guide](https://docs.api.bible/guides/books).
+ */
+export const bookListParamSpec: QuerySpec<BookListParams> = {
+  includeChapters: { type: "boolean", apiDefault: false },
+  includeChaptersAndSections: { type: "boolean", apiDefault: false },
+};
+
+/**
+ * The parameters of the endpoint that gets one book. See the
+ * [Books Guide](https://docs.api.bible/guides/books).
+ */
+export const bookParamSpec: QuerySpec<BookGetParams> = {
+  includeChapters: { type: "boolean", apiDefault: false },
 };
 
 /**
