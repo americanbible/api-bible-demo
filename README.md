@@ -47,6 +47,8 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
 
+The method, path and path parameters are written by hand, so [tests/app/requests.test.ts](./tests/app/requests.test.ts) checks them. It renders every page with a stand-in client, and fails if a page's panel names an SDK method the page didn't call, shows a URL the SDK wouldn't request for that call, or shows an endpoint or parameter that isn't in the API reference.
+
 #### Structure
 
 As mentioned earlier, the structure of this app is designed to mimic the API. Where an API endpoint exists, a page exists with details on the endpoint and the result of the API call. If you want more details on a specific page, you can search the [app](./app/) directory. We will also provide a quick guide below:
@@ -100,6 +102,17 @@ npm run test:watch  # Vitest, rerunning on each change
 ```
 
 Unit tests live in [tests](./tests/), at the same path as the file they test: [utils/apiRequest.ts](./utils/apiRequest.ts) is tested by [tests/utils/apiRequest.test.ts](./tests/utils/apiRequest.test.ts). Add a test as `tests/<path>/<name>.test.ts`; the settings are in [vitest.config.mts](./vitest.config.mts).
+
+#### API Reference Snapshot
+
+The request panel check compares pages against [tests/apiReference.json](./tests/apiReference.json), a snapshot of the API's OpenAPI reference at [rest.api.bible/v1/swagger.json](https://rest.api.bible/v1/swagger.json). It keeps only each operation's path and query parameter names. To refresh it, which needs no API key:
+
+```sh
+npm run update-api-reference
+npm test
+```
+
+A diff in the snapshot means the API changed. If the tests then fail, update the pages they name.
 
 ### Future Updates
 

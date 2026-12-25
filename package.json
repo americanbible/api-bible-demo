@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "update-api-reference": "node scripts/update-api-reference.mjs"
   },
   "dependencies": {
     "@americanbible/api-bible-sdk": "^2.0.2",

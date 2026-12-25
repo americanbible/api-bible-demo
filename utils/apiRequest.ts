@@ -20,9 +20,9 @@ type SdkMethod = {
  *
  * Pages write one of these next to their SDK call and pass it the same `options` object,
  * so the parameters shown are the ones sent. The method, path and path parameters are
- * written by hand, so they must be kept in step with the call. The URL lists query
- * parameters in the order of `options`; the SDK may send them in another order, which
- * doesn't change their meaning.
+ * written by hand; `tests/app/requests.test.ts` checks them against the call and the API
+ * reference. The URL lists query parameters in the order of `options`; the SDK may send
+ * them in another order, which doesn't change their meaning.
  */
 export type ApiRequest = {
   /** The SDK method that makes this request */
