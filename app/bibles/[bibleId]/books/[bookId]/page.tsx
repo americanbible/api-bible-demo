@@ -6,8 +6,7 @@ import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
-import { hasSections } from "@/utils/demoBibles";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
 
@@ -23,8 +22,8 @@ type BookPageProps = {
 export default async function BookPage(props: BookPageProps) {
   const { bibleId, bookId } = await props.params;
 
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
   //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
   const options: BookGetParams = { includeChapters: true };
   const response = await orNotFound(client.books.get(bibleId, bookId, options));
@@ -49,13 +48,11 @@ export default async function BookPage(props: BookPageProps) {
               title="Chapters"
               href={`/bibles/${bibleId}/books/${bookId}/chapters`}
             />
-            {/* Only link to sections for Bibles that include them */}
-            {hasSections(bibleId) && (
-              <LinkButton
-                title="Sections"
-                href={`/bibles/${bibleId}/books/${bookId}/sections`}
-              />
-            )}
+            {/* Not every Bible has sections. The sections page says so when this one doesn't. */}
+            <LinkButton
+              title="Sections"
+              href={`/bibles/${bibleId}/books/${bookId}/sections`}
+            />
           </>
         }
       />

@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
 
@@ -22,8 +22,8 @@ type PassagePageProps = {
 export default async function PassagePage(props: PassagePageProps) {
   const { bibleId, passageId } = await props.params;
 
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
   //Fetch a single passage from the `/bibles/{bibleId}/passages/{passageId}` endpoint
   const options: PassageGetParams = {
     contentType: "html",

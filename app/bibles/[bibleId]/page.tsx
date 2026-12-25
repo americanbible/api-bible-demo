@@ -6,7 +6,7 @@ import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
 
@@ -48,9 +48,9 @@ type BiblePageProps = {
 export default async function BiblePage(props: BiblePageProps) {
   const { bibleId } = await props.params;
 
-  //Show the 404 page for a Bible that isn't one of the demo Bibles. The API answers
+  //Show the 404 page for a Bible that the API key can't access. The API answers
   //403 rather than 404 for a Bible the key can't read, so check this first.
-  await getDemoBible(bibleId);
+  await getBible(bibleId);
   //Fetch a single bible from the `/bibles/{bibleId}` endpoint
   const response = await orNotFound(client.bibles.get(bibleId));
   const bible = response.data;

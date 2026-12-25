@@ -13,7 +13,7 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 
 type SearchResultsPageProps = {
   bibleId: string;
@@ -45,8 +45,8 @@ export async function SearchResultsPage({
   searchValue,
   searchLink,
 }: SearchResultsPageProps) {
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
   //Execute a search with the given query using the `/bibles/{bibleId}/search?query={query}` endpoint
   const options: SearchParams = {
     query: searchValue,

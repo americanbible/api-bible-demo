@@ -1,24 +1,20 @@
-import { BibleListParams } from "@americanbible/api-bible-sdk";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
-import { demoBibles } from "@/utils/demoBibles";
 
 export const dynamic = "force-static";
 
 /**
- * Bibles page of the application. Provides the list of Bibles this application has access to.
- * The full list of demo bibles can  be found in [demoBibles.ts](../utils/demoBibles.ts).
+ * Bibles page of the application. Provides the list of Bibles the API key has access to.
  *
  * See our [Bibles Guide](https://docs.api.bible/guides/bibles) for more.
  */
 export default async function BiblesPage() {
-  //Fetch bibles from the `/bibles` endpoint, limited to the demo's Bibles with `ids`
-  const options: BibleListParams = { ids: demoBibles.map(({ id }) => id) };
-  const response = await client.bibles.list(options);
+  //Fetch every bible the API key can access from the `/bibles` endpoint
+  const response = await client.bibles.list();
   const bibles = response.data;
 
   return (
@@ -49,8 +45,6 @@ export default async function BiblesPage() {
         request={
           <RequestPanel
             title="List Bibles"
-            //Shown without `ids`, so readers see the request they would make for their
-            //own Bibles rather than the demo's long list of IDs
             request={{ sdkMethod: "bibles.list", path: "/bibles" }}
             response={response}
           >
@@ -59,9 +53,7 @@ export default async function BiblesPage() {
               request to the endpoint above. It returns every Bible you have
               access to through API.Bible: all Public Domain and Creative
               Commons versions, and any Bibles licensed through a{" "}
-              <b>Pro Plan</b> subscription. This demo also sends the{" "}
-              <code>ids</code> parameter, left out above, to list only the
-              Bibles it shows. For more information, check out our{" "}
+              <b>Pro Plan</b> subscription. For more information, check out our{" "}
               <a href="https://docs.api.bible/guides/bibles">Bibles Guide</a>.
             </p>
             <p>
