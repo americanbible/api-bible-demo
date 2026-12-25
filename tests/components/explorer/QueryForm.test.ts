@@ -1,5 +1,10 @@
-import { describe, expect, it } from "vitest";
-import { nextSearch, SentField } from "@/components/explorer/QueryForm";
+import type { MouseEvent } from "react";
+import { describe, expect, it, vi } from "vitest";
+import {
+  clearChanges,
+  nextSearch,
+  SentField,
+} from "@/components/explorer/QueryForm";
 
 const field = (
   name: string,
@@ -64,5 +69,32 @@ describe("nextSearch", () => {
         "query=love&offset=20",
       ),
     ).toBe("query=Aaron&offset=30");
+  });
+});
+
+describe("clearChanges", () => {
+  //A click on Reset's link inside a form, with only what clearChanges reads
+  const click = (options: { button?: number; metaKey?: boolean } = {}) => {
+    const reset = vi.fn();
+    const event = {
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      ...options,
+      currentTarget: { closest: () => ({ reset }) },
+    } as unknown as MouseEvent<HTMLAnchorElement>;
+    clearChanges(event);
+    return reset;
+  };
+
+  it("resets the form, which a link to the URL already open wouldn't remount", () => {
+    expect(click()).toHaveBeenCalledOnce();
+  });
+
+  it("leaves the form alone when the link opens in a new tab", () => {
+    expect(click({ metaKey: true })).not.toHaveBeenCalled();
+    expect(click({ button: 1 })).not.toHaveBeenCalled();
   });
 });

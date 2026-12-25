@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { FormEvent, ReactNode } from "react";
+import { FormEvent, MouseEvent, ReactNode } from "react";
 
 type FieldElement = HTMLInputElement | HTMLSelectElement;
 
@@ -48,6 +48,24 @@ export function nextSearch(
     }
   }
   return next;
+}
+
+/**
+ * Puts the form's fields back to the values the page rendered with. Reset's link
+ * remounts the form only when it goes to another URL, so without this a change not yet
+ * sent would stay when the page is already at the reset URL. A click that opens the
+ * link elsewhere, such as in a new tab, leaves this page's fields alone.
+ */
+export function clearChanges(event: MouseEvent<HTMLAnchorElement>) {
+  const opensElsewhere =
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey;
+  if (!opensElsewhere) {
+    event.currentTarget.closest("form")?.reset();
+  }
 }
 
 const buttonClasses =
@@ -108,6 +126,7 @@ export const QueryForm = ({ resetSearch, children }: QueryFormProps) => {
           href={pathname + resetSearch}
           prefetch={false}
           scroll={false}
+          onClick={clearChanges}
           className={`${buttonClasses} border border-slate-700 text-slate-200 hover:border-slate-500`}
         >
           Reset
