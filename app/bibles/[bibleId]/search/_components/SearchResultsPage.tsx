@@ -13,6 +13,8 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
+import { contentLanguage } from "@/utils/contentLanguage";
+import { formatCount, formatNumber, formatNumberRange } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 type SearchResultsPageProps = {
@@ -76,6 +78,8 @@ export async function SearchResultsPage({
     notFound();
   }
 
+  //Search results are Scripture, in the Bible's language and direction
+  const language = contentLanguage(bible);
   const pageLink = (pageNumber: number) =>
     `/bibles/${bibleId}/search/${searchLink}?page=${pageNumber}`;
   const firstResult = page * PAGE_SIZE + 1;
@@ -83,9 +87,9 @@ export async function SearchResultsPage({
 
   let summary = "No results";
   if (isVerseSearch) {
-    summary = `Results ${firstResult}–${lastResult} of ${total}`;
+    summary = `Results ${formatNumberRange(firstResult, lastResult)} of ${formatNumber(total)}`;
   } else if (passages.length > 0) {
-    summary = `${passages.length} ${passages.length === 1 ? "passage" : "passages"}`;
+    summary = formatCount(passages.length, "passage", "passages");
   }
 
   return (
@@ -95,8 +99,6 @@ export async function SearchResultsPage({
         bible={bible}
         details={[summary]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Search", href: `/bibles/${bibleId}/search` },
           { title: searchValue },
         ]}
@@ -132,12 +134,12 @@ export async function SearchResultsPage({
               <ResultList
                 items={verses.map((verse) => ({
                   title: (
-                    <>
+                    <div {...language}>
                       <span className="block text-sm font-semibold">
                         {verse.reference}
                       </span>
                       {verse.text}
-                    </>
+                    </div>
                   ),
                   href: `/bibles/${bibleId}/verses/${verse.id}`,
                   info: verse.id,
@@ -148,7 +150,7 @@ export async function SearchResultsPage({
               <ResultList
                 items={passages.map((passage) => ({
                   title: (
-                    <>
+                    <div {...language}>
                       <span className="block text-sm font-semibold">
                         {passage.reference}
                       </span>
@@ -158,7 +160,7 @@ export async function SearchResultsPage({
                           __html: passage.content ?? "",
                         }}
                       />
-                    </>
+                    </div>
                   ),
                   href: `/bibles/${bibleId}/passages/${passage.id}`,
                   info: passage.id,

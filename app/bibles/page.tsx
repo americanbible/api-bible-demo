@@ -1,4 +1,5 @@
 import { BibleListParams } from "@americanbible/api-bible-sdk";
+import { Metadata } from "next";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -6,8 +7,11 @@ import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { demoBibles } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 
 export const dynamic = "force-static";
+
+export const metadata: Metadata = { title: "Bibles" };
 
 /**
  * Bibles page of the application. Provides the list of Bibles this application has access to.
@@ -25,7 +29,7 @@ export default async function BiblesPage() {
     <>
       <PageHeader
         title="Available Bibles"
-        details={[`${bibles.length} Bibles`]}
+        details={[formatCount(bibles.length, "Bible", "Bibles")]}
         breadcrumbs={[{ title: "Bibles" }]}
       />
 

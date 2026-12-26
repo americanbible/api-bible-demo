@@ -3,6 +3,7 @@ import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 import { PassageInput } from "./_components/PassageInput";
 
 export const dynamic = "force-static";
@@ -10,6 +11,12 @@ export const dynamic = "force-static";
 type PassagesPageProps = {
   params: Promise<{ bibleId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: PassagesPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Passages");
+}
 
 /**
  * Passage selection page. Renders two inputs that allow users to select any given passage.
@@ -29,11 +36,7 @@ export default async function PassagesPage(props: PassagesPageProps) {
       <PageHeader
         title="Find a passage"
         bible={bible}
-        breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
-          { title: "Passages" },
-        ]}
+        breadcrumbs={[{ title: "Passages" }]}
       />
 
       <ExplorerLayout

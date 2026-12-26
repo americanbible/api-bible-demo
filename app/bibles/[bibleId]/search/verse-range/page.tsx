@@ -1,3 +1,4 @@
+import { searchMetadata } from "@/utils/pageMetadata";
 import {
   SearchResultsPage,
   toPageNumber,
@@ -7,6 +8,18 @@ type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
   searchParams: Promise<{ page?: string | string[] }>;
 };
+
+const searchValue = "John 3:16-19";
+
+//The tab's title (see utils/pageMetadata.ts)
+export async function generateMetadata({
+  params,
+  searchParams,
+}: SearchPageProps) {
+  const { bibleId } = await params;
+  const { page } = await searchParams;
+  return searchMetadata(bibleId, toPageNumber(page), searchValue);
+}
 
 /**
  * Search page. Searches for the passage "John 3:16-19" in the Bible and lists the results.
@@ -23,7 +36,7 @@ export default async function NameSearchPage({
   return SearchResultsPage({
     bibleId,
     page: toPageNumber(page),
-    searchValue: "John 3:16-19",
+    searchValue,
     searchLink: "verse-range",
   });
 }

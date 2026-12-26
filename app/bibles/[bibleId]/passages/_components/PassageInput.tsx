@@ -8,7 +8,7 @@ type PassageInputProps = {
 };
 
 const inputClassName =
-  "min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-mono text-sm placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none";
+  "min-h-11 rounded-lg border border-slate-500 bg-white px-3 font-mono text-sm placeholder:text-slate-500";
 
 /**
  * A form for choosing a passage by its first and last verse IDs. Submitting it opens

@@ -1,16 +1,25 @@
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type ChaptersListPageProps = {
   params: Promise<{ bibleId: string; bookId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: ChaptersListPageProps) {
+  const { bibleId, bookId } = await props.params;
+  return bibleMetadata(bibleId, `${bookId} chapters`);
+}
 
 /**
  * Chapters list page. Renders the full list of chapters for the given book of the Bible.
@@ -31,14 +40,19 @@ export default async function ChaptersListPage(props: ChaptersListPageProps) {
   return (
     <>
       <PageHeader
-        title={`${book.name} chapters`}
+        title={
+          <>
+            <BibleLanguage bible={bible}>{book.name}</BibleLanguage> chapters
+          </>
+        }
         bible={bible}
-        details={[`${chapters.length} chapters`]}
+        details={[formatCount(chapters.length, "chapter", "chapters")]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
-          { title: book.name, href: `/bibles/${bibleId}/books/${bookId}` },
+          {
+            title: <BibleLanguage bible={bible}>{book.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}/books/${bookId}`,
+          },
           { title: "Chapters" },
         ]}
       />
@@ -49,9 +63,9 @@ export default async function ChaptersListPage(props: ChaptersListPageProps) {
             <ResultList
               items={chapters.map((chapter) => ({
                 title: (
-                  <span className="font-semibold">
+                  <BibleLanguage bible={bible} className="font-semibold">
                     {book.name} {chapter.number}
-                  </span>
+                  </BibleLanguage>
                 ),
                 href: `/bibles/${bibleId}/chapters/${chapter.id}`,
                 info: chapter.id,

@@ -1,4 +1,5 @@
 import { PassageGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -6,13 +7,21 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type PassagePageProps = {
   params: Promise<{ bibleId: string; passageId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: PassagePageProps) {
+  const { bibleId, passageId } = await props.params;
+  return bibleMetadata(bibleId, passageId);
+}
 
 /**
  * Single passage page. Renders resulting passage verse content.
@@ -33,7 +42,12 @@ export default async function PassagePage(props: PassagePageProps) {
     client.passages.get(bibleId, passageId, options),
   );
   const passage = response.data;
-  const reference = passage.reference ?? passage.id;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = passage.reference ? (
+    <BibleLanguage bible={bible}>{passage.reference}</BibleLanguage>
+  ) : (
+    passage.id
+  );
 
   return (
     <>
@@ -41,12 +55,11 @@ export default async function PassagePage(props: PassagePageProps) {
         title={reference}
         bible={bible}
         details={[
-          passage.verseCount !== undefined && `${passage.verseCount} verses`,
+          passage.verseCount !== undefined &&
+            formatCount(passage.verseCount, "verse", "verses"),
           passage.id,
         ]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Passages", href: `/bibles/${bibleId}/passages` },
           { title: reference },
         ]}
@@ -68,7 +81,7 @@ export default async function PassagePage(props: PassagePageProps) {
             }
             footer={passage.copyright}
           >
-            <ScriptureContent content={passage.content} />
+            <ScriptureContent bible={bible} content={passage.content} />
           </ResultCard>
         }
         request={

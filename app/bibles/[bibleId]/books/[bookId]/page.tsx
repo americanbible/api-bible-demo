@@ -1,4 +1,5 @@
 import { BookGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { DetailsList } from "@/components/DetailsList";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
@@ -7,13 +8,21 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type BookPageProps = {
   params: Promise<{ bibleId: string; bookId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: BookPageProps) {
+  const { bibleId, bookId } = await props.params;
+  return bibleMetadata(bibleId, bookId);
+}
 
 /**
  * Single book page. Renders the book's details and links to its chapters and sections.
@@ -34,14 +43,12 @@ export default async function BookPage(props: BookPageProps) {
   return (
     <>
       <PageHeader
-        title={book.name}
+        title={<BibleLanguage bible={bible}>{book.name}</BibleLanguage>}
         bible={bible}
-        details={[`${chapterCount} chapters`, book.id]}
+        details={[formatCount(chapterCount, "chapter", "chapters"), book.id]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
-          { title: book.name },
+          { title: <BibleLanguage bible={bible}>{book.name}</BibleLanguage> },
         ]}
         actions={
           <>
@@ -65,8 +72,18 @@ export default async function BookPage(props: BookPageProps) {
           <ResultCard caption="Selected fields from data">
             <DetailsList
               details={[
-                { term: "Name", description: book.name },
-                { term: "Long name", description: book.nameLong },
+                {
+                  term: "Name",
+                  description: (
+                    <BibleLanguage bible={bible}>{book.name}</BibleLanguage>
+                  ),
+                },
+                {
+                  term: "Long name",
+                  description: book.nameLong && (
+                    <BibleLanguage bible={bible}>{book.nameLong}</BibleLanguage>
+                  ),
+                },
                 { term: "Abbreviation", description: book.abbreviation },
                 { term: "Book ID", description: book.id },
                 { term: "Chapters", description: chapterCount },

@@ -1,4 +1,5 @@
 import { VerseGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -7,12 +8,19 @@ import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type VersePageProps = {
   params: Promise<{ bibleId: string; verseId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: VersePageProps) {
+  const { bibleId, verseId } = await props.params;
+  return bibleMetadata(bibleId, verseId);
+}
 
 /**
  * Single verse page. Renders resulting verse content.
@@ -33,7 +41,12 @@ export default async function VersePage(props: VersePageProps) {
     client.verses.get(bibleId, verseId, options),
   );
   const verse = response.data;
-  const reference = verse.reference ?? verse.id;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = verse.reference ? (
+    <BibleLanguage bible={bible}>{verse.reference}</BibleLanguage>
+  ) : (
+    verse.id
+  );
 
   return (
     <>
@@ -42,8 +55,6 @@ export default async function VersePage(props: VersePageProps) {
         bible={bible}
         details={[verse.id]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           {
             title: verse.chapterId,
             href: `/bibles/${bibleId}/chapters/${verse.chapterId}`,
@@ -84,7 +95,7 @@ export default async function VersePage(props: VersePageProps) {
             }
             footer={verse.copyright}
           >
-            <ScriptureContent content={verse.content} />
+            <ScriptureContent bible={bible} content={verse.content} />
           </ResultCard>
         }
         request={

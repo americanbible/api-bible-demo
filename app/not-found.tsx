@@ -1,4 +1,8 @@
+import { Metadata } from "next";
 import { LinkButton } from "@/components/LinkButton";
+
+//The tab's title, which the root layout makes "Page not found | API.Bible Demo"
+export const metadata: Metadata = { title: "Page not found" };
 
 /**
  * Generic 404 page

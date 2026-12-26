@@ -1,17 +1,26 @@
 import { BookListParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type BooksListPageProps = {
   params: Promise<{ bibleId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: BooksListPageProps) {
+  const { bibleId } = await props.params;
+  return bibleMetadata(bibleId, "Books");
+}
 
 /**
  * Books list page. Renders the full list of books for a given Bible.
@@ -33,12 +42,8 @@ export default async function BooksListPage(props: BooksListPageProps) {
       <PageHeader
         title="Books"
         bible={bible}
-        details={[`${books.length} books`]}
-        breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
-          { title: "Books" },
-        ]}
+        details={[formatCount(books.length, "book", "books")]}
+        breadcrumbs={[{ title: "Books" }]}
       />
 
       <ExplorerLayout
@@ -48,12 +53,18 @@ export default async function BooksListPage(props: BooksListPageProps) {
               items={books.map((book) => ({
                 title: (
                   <>
-                    <span className="font-semibold">{book.name}</span> (
-                    {book.id})
+                    <BibleLanguage bible={bible} className="font-semibold">
+                      {book.name}
+                    </BibleLanguage>{" "}
+                    ({book.id})
                   </>
                 ),
                 href: `/bibles/${bibleId}/books/${book.id}`,
-                info: `${book.chapters?.length ?? 0} chapters`,
+                info: formatCount(
+                  book.chapters?.length ?? 0,
+                  "chapter",
+                  "chapters",
+                ),
               }))}
             />
           </ResultCard>

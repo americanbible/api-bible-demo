@@ -1,4 +1,5 @@
 import { ChapterGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -8,13 +9,21 @@ import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
+import { bibleMetadata } from "@/utils/pageMetadata";
 
 export const dynamic = "force-static";
 
 type ChapterPageProps = {
   params: Promise<{ bibleId: string; chapterId: string }>;
 };
+
+//The tab's title, from the IDs in the URL (see utils/pageMetadata.ts)
+export async function generateMetadata(props: ChapterPageProps) {
+  const { bibleId, chapterId } = await props.params;
+  return bibleMetadata(bibleId, chapterId);
+}
 
 /**
  * Single chapter page. Renders resulting chapter verse content.
@@ -37,21 +46,26 @@ export default async function ChapterPage(props: ChapterPageProps) {
     client.chapters.get(bibleId, chapterId, options),
   );
   const chapter = response.data;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = chapter.reference ? (
+    <BibleLanguage bible={bible}>{chapter.reference}</BibleLanguage>
+  ) : (
+    chapter.id
+  );
 
   return (
     <>
       <PageHeader
-        title={chapter.reference ?? chapter.id}
+        title={reference}
         bible={bible}
         details={[
-          chapter.verseCount !== undefined && `${chapter.verseCount} verses`,
+          chapter.verseCount !== undefined &&
+            formatCount(chapter.verseCount, "verse", "verses"),
           chapter.id,
         ]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
-          { title: chapter.reference ?? chapter.id },
+          { title: reference },
         ]}
         actions={
           <>
@@ -94,7 +108,7 @@ export default async function ChapterPage(props: ChapterPageProps) {
             }
             footer={chapter.copyright}
           >
-            <ScriptureContent content={chapter.content} />
+            <ScriptureContent bible={bible} content={chapter.content} />
           </ResultCard>
         }
         request={
