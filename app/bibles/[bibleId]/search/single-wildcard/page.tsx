@@ -1,11 +1,9 @@
-import {
-  SearchResultsPage,
-  toPageNumber,
-} from "../_components/SearchResultsPage";
+import { PageSearchParams } from "@/utils/readQuery";
+import { SearchResultsPage } from "../_components/SearchResultsPage";
 
 type SearchPageProps = {
   params: Promise<{ bibleId: string }>;
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<PageSearchParams>;
 };
 
 /**
@@ -18,12 +16,11 @@ export default async function NameSearchPage({
   searchParams,
 }: SearchPageProps) {
   const { bibleId } = await params;
-  const { page } = await searchParams;
 
   return SearchResultsPage({
     bibleId,
-    page: toPageNumber(page),
     searchValue: "l?ve",
     searchLink: "single-wildcard",
+    searchParams: await searchParams,
   });
 }
