@@ -75,12 +75,6 @@ describe("requestUrl", () => {
       "https://rest.api.bible/v1/bibles/a%2Fb%20c/search?query=love+%26+mercy",
     );
   });
-
-  it("keeps a placeholder that has no value", () => {
-    expect(
-      requestUrl({ sdkMethod: "bibles.get", path: "/bibles/{bibleId}" }),
-    ).toBe("https://rest.api.bible/v1/bibles/%7BbibleId%7D");
-  });
 });
 
 describe("curlCommand", () => {

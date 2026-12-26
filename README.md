@@ -88,7 +88,9 @@ npm run dev
 
 #### Checks
 
-These need no API key and make no calls to the API. CI runs the first three on every pull request.
+These need no API key and make no calls to the API. CI runs the first three on every pull request. Vitest needs Node 22.12+, 24 or 26+ (CI uses Node 22).
+
+`npm run build` also typechecks the tests and `vitest.config.mts`, so a type error in a test fails the build.
 
 ```sh
 npm run lint

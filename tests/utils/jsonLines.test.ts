@@ -83,6 +83,25 @@ describe("toJsonLines", () => {
     expect(render("short", limits)).toEqual(['"short"']);
   });
 
+  it("puts a comma after every value but the last, shortened or not", () => {
+    const limits = { ...roomy, maxStringLength: 5 };
+    expect(
+      render(
+        { text: "In the beginning", verses: [1, undefined], last: 2 },
+        limits,
+      ),
+    ).toEqual([
+      "{",
+      '  "text": "In th…", // 16 characters',
+      '  "verses": [',
+      "    1,",
+      "    null",
+      "  ],",
+      '  "last": 2',
+      "}",
+    ]);
+  });
+
   it("counts letters outside the Basic Multilingual Plane once and never splits them", () => {
     const limits = { ...roomy, maxStringLength: 2 };
     expect(render("𝔄𝔅𝔆", limits)).toEqual(['"𝔄𝔅…" // 3 characters']);

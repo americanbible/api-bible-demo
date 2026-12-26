@@ -11,9 +11,11 @@ on:
 permissions:
   contents: read
 
+# One run per pull request (or per branch for pushes). A new push to a pull request
+# cancels its older run; runs on main always finish, so every merge gets a result.
 concurrency:
-  group: ci-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
