@@ -25,6 +25,12 @@ type RequestPanelProps = {
    * values in `request.options`, which are the ones sent.
    */
   query?: EditableQuery;
+  /**
+   * The query string the panel's Reset goes to, such as `?query=love` for a search.
+   * The page sends its own choices for every parameter not in it. Without it, Reset
+   * goes to the page without parameters.
+   */
+  resetSearch?: string;
   /** What the SDK returned for the request, shown in the Response tab */
   response?: unknown;
   /** How the request works, with links to the guides */
@@ -39,6 +45,7 @@ export const RequestPanel = ({
   title,
   request,
   query,
+  resetSearch,
   response,
   children,
 }: RequestPanelProps) => {
@@ -60,7 +67,7 @@ export const RequestPanel = ({
             <RequestUrl request={request} />
             {query ? (
               //A new key on each request resets the controls to the values sent
-              <QueryForm key={requestUrl(request)}>
+              <QueryForm key={requestUrl(request)} resetSearch={resetSearch}>
                 <QueryErrors errors={query.errors} />
                 <ParamsTable request={request} query={query} />
               </QueryForm>

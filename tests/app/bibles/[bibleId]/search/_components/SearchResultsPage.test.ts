@@ -4,6 +4,8 @@ import { SearchResultsPage } from "@/app/bibles/[bibleId]/search/_components/Sea
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
+import { searchParamSpec } from "@/utils/apiParams";
+import { readQuery } from "@/utils/readQuery";
 import { panelProps, propsOf } from "../../../../panelProps";
 
 const search = vi.hoisted(() => vi.fn());
@@ -35,19 +37,22 @@ beforeEach(() => {
   search.mockResolvedValue(verses(10, 35));
 });
 
-const render = (searchParams: Record<string, string> = {}) =>
-  SearchResultsPage({
+//The search page's URL always has the query it searches for
+const render = (options: Record<string, string> = {}) => {
+  const searchParams: Record<string, string> = { query: "Aaron", ...options };
+  return SearchResultsPage({
     bibleId,
     searchValue: "Aaron",
-    searchLink: "name",
-    searchParams,
+    query: readQuery(searchParamSpec, searchParams),
+    page: searchParams.page,
   });
+};
 
 /** The options the page passed to `client.search.search` */
 const sentOptions = () => search.mock.calls[0][1];
 
 describe("SearchResultsPage", () => {
-  it("searches for its own query with the demo's paging", async () => {
+  it("searches for the query with the demo's paging", async () => {
     await render();
     expect(search).toHaveBeenCalledWith(bibleId, {
       query: "Aaron",
@@ -56,9 +61,8 @@ describe("SearchResultsPage", () => {
     });
   });
 
-  it("lets its URL set the other options, but not the query", async () => {
+  it("lets its URL set the other options", async () => {
     await render({
-      query: "love",
       limit: "25",
       offset: "50",
       sort: "canonical",
@@ -103,7 +107,7 @@ describe("SearchResultsPage", () => {
     const page = await render({ limit: "5", offset: "10", sort: "canonical" });
     const pager = propsOf(page, Pager);
     const link = (offset: number) =>
-      `/bibles/${bibleId}/search/name?limit=5&offset=${offset}&sort=canonical`;
+      `/bibles/${bibleId}/search?query=Aaron&limit=5&offset=${offset}&sort=canonical`;
     expect(pager?.previous).toEqual({ href: link(5), label: "Results 6–10" });
     expect(pager?.next).toEqual({ href: link(15), label: "Results 16–20" });
     expect(propsOf(page, PageHeader)?.details).toEqual(["Results 11–15 of 35"]);
@@ -130,6 +134,11 @@ describe("SearchResultsPage", () => {
     expect(JSON.stringify(propsOf(page, ExplorerLayout)?.result)).toContain(
       "The API didn’t run this search: Invalid range",
     );
+  });
+
+  it("keeps the query when the panel is reset", async () => {
+    const page = await render({ sort: "canonical" });
+    expect(panelProps(page)?.resetSearch).toBe("?query=Aaron");
   });
 
   it("passes on other errors", async () => {

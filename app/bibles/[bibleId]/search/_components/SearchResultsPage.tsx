@@ -12,18 +12,17 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
-import { searchParamSpec } from "@/utils/apiParams";
 import { getDemoBible } from "@/utils/getDemoBible";
-import { PageSearchParams, queryString, readQuery } from "@/utils/readQuery";
+import { Query, queryString } from "@/utils/readQuery";
 
 type SearchResultsPageProps = {
   bibleId: string;
   /** The words to search for */
   searchValue: string;
-  /** The page's path under `search/` */
-  searchLink: string;
-  /** The page's query parameters, such as `?sort=canonical` */
-  searchParams: PageSearchParams;
+  /** The search options read from the page's URL, such as `sort` */
+  query: Query<SearchParams>;
+  /** The page's `?page=` parameter, from links made before `offset` could be set */
+  page: string | string[] | undefined;
 };
 
 const PAGE_SIZE = 10;
@@ -46,20 +45,18 @@ export function toPageNumber(value: string | string[] | undefined): number {
 export async function SearchResultsPage({
   bibleId,
   searchValue,
-  searchLink,
-  searchParams,
+  query,
+  page,
 }: SearchResultsPageProps) {
   //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
   const bible = await getDemoBible(bibleId);
-  //Read the search options a reader set in the page's URL, such as `?sort=canonical`
-  const query = readQuery(searchParamSpec, searchParams);
   //Execute a search with the given query using the `/bibles/{bibleId}/search?query={query}`
   //endpoint. The URL's options replace the demo's own choices. Links from before
   //`offset` could be set page through with `?page=`, which still works.
   const options: SearchParams = {
     query: searchValue,
     limit: PAGE_SIZE,
-    offset: toPageNumber(searchParams.page) * PAGE_SIZE,
+    offset: toPageNumber(page) * PAGE_SIZE,
     ...query.options,
   };
   //The API answers 400 for a search it rejects, such as an offset far past the last
@@ -87,7 +84,7 @@ export async function SearchResultsPage({
   const { limit = PAGE_SIZE, offset = 0 } = options;
   //Keeps the reader's options and moves `offset`
   const resultsLink = (start: number) =>
-    `/bibles/${bibleId}/search/${searchLink}${queryString(query, { offset: start })}`;
+    `/bibles/${bibleId}/search${queryString(query, { offset: start })}`;
   const firstResult = offset + 1;
   const lastResult = offset + verses.length;
 
@@ -205,6 +202,8 @@ export async function SearchResultsPage({
               options,
             }}
             query={query}
+            //Reset keeps the words searched for
+            resetSearch={`?${new URLSearchParams({ query: searchValue })}`}
             response={response}
           >
             <p>
