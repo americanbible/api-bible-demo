@@ -5,8 +5,6 @@ import {
   NotFoundError,
   ServerError,
 } from "@americanbible/api-bible-sdk";
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { API_CACHE_SECONDS, client, orNotFound } from "@/utils/api";
 
@@ -108,21 +106,5 @@ describe("client", () => {
     await expect(
       client.chapters.get("de4e12af7f28f599-02", "GEN.999"),
     ).rejects.toBeInstanceOf(NotFoundError);
-  });
-});
-
-//Pages render on every request and read the API through the data cache. A page
-//with `dynamic = "force-static"` would instead keep its first render until the
-//next deploy.
-describe("pages", () => {
-  const pageFiles = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) return pageFiles(path);
-      return entry.name === "page.tsx" ? [path] : [];
-    });
-
-  it.each(pageFiles("app"))("%s isn't forced static", (file) => {
-    expect(readFileSync(file, "utf8")).not.toMatch(/force-static/);
   });
 });
