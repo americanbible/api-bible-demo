@@ -1,3 +1,4 @@
+import { BibleListParams } from "@americanbible/api-bible-sdk";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -14,7 +15,8 @@ export const dynamic = "force-static";
  */
 export default async function BiblesPage() {
   //Fetch every bible the API key can access from the `/bibles` endpoint
-  const response = await client.bibles.list();
+  const options: BibleListParams = {};
+  const response = await client.bibles.list(options);
   const bibles = response.data;
 
   return (
@@ -45,7 +47,7 @@ export default async function BiblesPage() {
         request={
           <RequestPanel
             title="List Bibles"
-            request={{ sdkMethod: "bibles.list", path: "/bibles" }}
+            request={{ sdkMethod: "bibles.list", path: "/bibles", options }}
             response={response}
           >
             <p>
