@@ -38,8 +38,6 @@ export default async function VersesListPage(props: VersesListPageProps) {
         bible={bible}
         details={[`${verses.length} verses`]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           {
             title: reference,
             href: `/bibles/${bibleId}/chapters/${chapterId}`,

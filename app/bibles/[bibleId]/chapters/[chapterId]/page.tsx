@@ -48,8 +48,6 @@ export default async function ChapterPage(props: ChapterPageProps) {
           chapter.id,
         ]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
           { title: chapter.reference ?? chapter.id },
         ]}

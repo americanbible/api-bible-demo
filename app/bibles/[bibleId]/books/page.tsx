@@ -34,11 +34,7 @@ export default async function BooksListPage(props: BooksListPageProps) {
         title="Books"
         bible={bible}
         details={[`${books.length} books`]}
-        breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
-          { title: "Books" },
-        ]}
+        breadcrumbs={[{ title: "Books" }]}
       />
 
       <ExplorerLayout

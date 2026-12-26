@@ -95,8 +95,6 @@ export async function SearchResultsPage({
         bible={bible}
         details={[summary]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Search", href: `/bibles/${bibleId}/search` },
           { title: searchValue },
         ]}

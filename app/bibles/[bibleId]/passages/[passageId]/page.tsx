@@ -45,8 +45,6 @@ export default async function PassagePage(props: PassagePageProps) {
           passage.id,
         ]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Passages", href: `/bibles/${bibleId}/passages` },
           { title: reference },
         ]}

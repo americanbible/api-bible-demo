@@ -35,8 +35,6 @@ export default async function ChaptersListPage(props: ChaptersListPageProps) {
         bible={bible}
         details={[`${chapters.length} chapters`]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
           { title: book.name, href: `/bibles/${bibleId}/books/${bookId}` },
           { title: "Chapters" },

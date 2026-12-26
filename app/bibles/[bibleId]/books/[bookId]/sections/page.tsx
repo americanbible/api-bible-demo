@@ -39,8 +39,6 @@ export default async function BookSectionsListPage(
         bible={bible}
         details={[`${sections.length} sections`]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
           { title: book.name, href: `/bibles/${bibleId}/books/${bookId}` },
           { title: "Sections" },
