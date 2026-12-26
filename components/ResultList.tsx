@@ -33,7 +33,8 @@ export const ResultList = ({
             href={href}
             //Each page calls the API when it renders, so only load it when the link is clicked
             prefetch={false}
-            className="flex items-center gap-4 px-5 py-3.5 hover:bg-blue-50"
+            //The card around the list clips anything outside it, so the focus ring goes inside
+            className="flex items-center gap-4 px-5 py-3.5 hover:bg-blue-50 focus-visible:-outline-offset-2"
           >
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="text-slate-900">{title}</div>
