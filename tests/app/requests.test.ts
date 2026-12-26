@@ -134,6 +134,17 @@ async function sdkUrl({ sdkMethod, args }: SdkCall): Promise<string> {
   return urls[0];
 }
 
+/**
+ * The pages that explain the API without making a request. Every other page shows
+ * exactly one request, so a page whose panel the test can't find fails until it is
+ * listed here.
+ */
+const pagesWithoutRequest = [
+  "page.tsx",
+  "bibles/[bibleId]/passages/page.tsx",
+  "bibles/[bibleId]/search/page.tsx",
+];
+
 const operations: Record<
   string,
   { pathParameters: string[]; queryParameters: string[] }
@@ -145,7 +156,9 @@ beforeEach(() => {
 
 describe.each(pages)("app/%s", (page) => {
   it("shows a request that it makes, as the API reference describes it", async () => {
-    const { default: Page } = (await import(/* @vite-ignore */ `@/app/${page}`)) as {
+    const { default: Page } = (await import(
+      /* @vite-ignore */ `@/app/${page}`
+    )) as {
       default: Page;
     };
     const tree = await Page({
@@ -153,15 +166,16 @@ describe.each(pages)("app/%s", (page) => {
       searchParams: Promise.resolve({}),
     });
 
-    const panels = panelRequests(tree);
-    expect(panels.length, "pages have one request panel").toBeLessThanOrEqual(
-      1,
-    );
-    const request = panels[0];
-    //Some pages, such as the search and passage forms, explain the API without a request
-    if (!request) {
+    const requests = panelRequests(tree).filter((request) => request);
+    if (pagesWithoutRequest.includes(page)) {
+      expect(requests, "a page listed as making no request").toEqual([]);
       return;
     }
+    expect(
+      requests.length,
+      "request panels found (a panel inside a child component isn't found; list pages that make no request in pagesWithoutRequest)",
+    ).toBe(1);
+    const request = requests[0]!;
     const pathParams = Object.values(request.pathParams ?? {});
 
     //The page called the SDK method the panel names, with the path parameters it shows

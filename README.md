@@ -47,7 +47,7 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
 
-The method, path and path parameters are written by hand, so [tests/app/requests.test.ts](./tests/app/requests.test.ts) checks them. It renders every page with a stand-in client, and fails if a page's panel names an SDK method the page didn't call, shows a URL the SDK wouldn't request for that call, or shows an endpoint or parameter that isn't in the API reference.
+The method, path and path parameters are written by hand, so [tests/app/requests.test.ts](./tests/app/requests.test.ts) checks them. It renders every page with a stand-in client, and fails if a page's panel names an SDK method the page didn't call, shows a URL the SDK wouldn't request for that call, or shows an endpoint or parameter that isn't in the API reference. Every page must show exactly one request, except the few that only explain the API, which the test lists by name. A new page fails until its panel shows a request or it is added to that list; a panel the page renders inside a child component isn't found, so it fails the same way.
 
 #### Structure
 
