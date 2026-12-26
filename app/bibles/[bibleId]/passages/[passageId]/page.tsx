@@ -1,4 +1,5 @@
 import { PassageGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -34,7 +35,12 @@ export default async function PassagePage(props: PassagePageProps) {
     client.passages.get(bibleId, passageId, options),
   );
   const passage = response.data;
-  const reference = passage.reference ?? passage.id;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = passage.reference ? (
+    <BibleLanguage bible={bible}>{passage.reference}</BibleLanguage>
+  ) : (
+    passage.id
+  );
 
   return (
     <>
@@ -68,7 +74,7 @@ export default async function PassagePage(props: PassagePageProps) {
             }
             footer={passage.copyright}
           >
-            <ScriptureContent content={passage.content} />
+            <ScriptureContent bible={bible} content={passage.content} />
           </ResultCard>
         }
         request={

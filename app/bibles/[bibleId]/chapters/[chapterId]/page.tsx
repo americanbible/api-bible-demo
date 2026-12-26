@@ -1,4 +1,5 @@
 import { ChapterGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { LinkButton } from "@/components/LinkButton";
@@ -38,11 +39,17 @@ export default async function ChapterPage(props: ChapterPageProps) {
     client.chapters.get(bibleId, chapterId, options),
   );
   const chapter = response.data;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = chapter.reference ? (
+    <BibleLanguage bible={bible}>{chapter.reference}</BibleLanguage>
+  ) : (
+    chapter.id
+  );
 
   return (
     <>
       <PageHeader
-        title={chapter.reference ?? chapter.id}
+        title={reference}
         bible={bible}
         details={[
           chapter.verseCount !== undefined &&
@@ -51,7 +58,7 @@ export default async function ChapterPage(props: ChapterPageProps) {
         ]}
         breadcrumbs={[
           { title: "Books", href: `/bibles/${bibleId}/books` },
-          { title: chapter.reference ?? chapter.id },
+          { title: reference },
         ]}
         actions={
           <>
@@ -94,7 +101,7 @@ export default async function ChapterPage(props: ChapterPageProps) {
             }
             footer={chapter.copyright}
           >
-            <ScriptureContent content={chapter.content} />
+            <ScriptureContent bible={bible} content={chapter.content} />
           </ResultCard>
         }
         request={

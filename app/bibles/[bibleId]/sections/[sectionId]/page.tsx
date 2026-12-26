@@ -1,4 +1,5 @@
 import { SectionGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -34,7 +35,12 @@ export default async function SectionPage(props: SectionPageProps) {
     client.sections.get(bibleId, sectionId, options),
   );
   const section = response.data;
-  const title = section.title ?? section.id;
+  //The title is in the Bible's language. The ID shown when there is none is not.
+  const title = section.title ? (
+    <BibleLanguage bible={bible}>{section.title}</BibleLanguage>
+  ) : (
+    section.id
+  );
 
   return (
     <>
@@ -51,7 +57,7 @@ export default async function SectionPage(props: SectionPageProps) {
             title: "Sections",
             href: `/bibles/${bibleId}/books/${section.bookId}/sections`,
           },
-          { title },
+          { title: title },
         ]}
         actions={
           <Pager
@@ -81,7 +87,7 @@ export default async function SectionPage(props: SectionPageProps) {
             }
             footer={section.copyright}
           >
-            <ScriptureContent content={section.content} />
+            <ScriptureContent bible={bible} content={section.content} />
           </ResultCard>
         }
         request={

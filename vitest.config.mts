@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL(".", import.meta.url)) } },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
     //`utils/api.ts` makes its client on import and needs a key. It is not a real one.
     env: { API_BIBLE_API_KEY: "test-api-key" },
   },

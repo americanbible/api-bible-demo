@@ -1,4 +1,5 @@
 import { BookListParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -45,8 +46,10 @@ export default async function BooksListPage(props: BooksListPageProps) {
               items={books.map((book) => ({
                 title: (
                   <>
-                    <span className="font-semibold">{book.name}</span> (
-                    {book.id})
+                    <BibleLanguage bible={bible} className="font-semibold">
+                      {book.name}
+                    </BibleLanguage>{" "}
+                    ({book.id})
                   </>
                 ),
                 href: `/bibles/${bibleId}/books/${book.id}`,

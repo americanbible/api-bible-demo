@@ -1,4 +1,5 @@
 import { VerseGetParams } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
@@ -33,7 +34,12 @@ export default async function VersePage(props: VersePageProps) {
     client.verses.get(bibleId, verseId, options),
   );
   const verse = response.data;
-  const reference = verse.reference ?? verse.id;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = verse.reference ? (
+    <BibleLanguage bible={bible}>{verse.reference}</BibleLanguage>
+  ) : (
+    verse.id
+  );
 
   return (
     <>
@@ -82,7 +88,7 @@ export default async function VersePage(props: VersePageProps) {
             }
             footer={verse.copyright}
           >
-            <ScriptureContent content={verse.content} />
+            <ScriptureContent bible={bible} content={verse.content} />
           </ResultCard>
         }
         request={
