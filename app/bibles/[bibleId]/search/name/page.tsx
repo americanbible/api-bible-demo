@@ -1,6 +1,6 @@
+import { searchMetadata } from "@/utils/pageMetadata";
 import {
   SearchResultsPage,
-  searchMetadata,
   toPageNumber,
 } from "../_components/SearchResultsPage";
 

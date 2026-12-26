@@ -21,3 +21,20 @@ export async function bibleMetadata(
       : bible.name,
   };
 }
+
+/**
+ * The tab's title for a page of search results: "Search “Aaron”, page 2 · engKJV".
+ * `page` is zero-based, as in the search pages' `?page=` parameter, and the first page
+ * has no page number.
+ */
+export function searchMetadata(
+  bibleId: string,
+  page: number,
+  searchValue: string,
+): Promise<Metadata> {
+  const label = `Search “${searchValue}”`;
+  return bibleMetadata(
+    bibleId,
+    page > 0 ? `${label}, page ${page + 1}` : label,
+  );
+}
