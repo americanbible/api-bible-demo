@@ -145,7 +145,7 @@ beforeEach(() => {
 
 describe.each(pages)("app/%s", (page) => {
   it("shows a request that it makes, as the API reference describes it", async () => {
-    const { default: Page } = (await import(`@/app/${page}`)) as {
+    const { default: Page } = (await import(/* @vite-ignore */ `@/app/${page}`)) as {
       default: Page;
     };
     const tree = await Page({
@@ -191,8 +191,14 @@ describe.each(pages)("app/%s", (page) => {
     //The API reference has this operation, with these path and query parameters
     const operation = operations[`GET ${request.path}`];
     expect(operation, `GET ${request.path} in the API reference`).toBeDefined();
-    expect(Object.keys(request.pathParams ?? {}), "path parameters").toEqual(
-      operation.pathParameters,
+    //The panel names the path parameters in the order of the path's placeholders, and
+    //they are the reference's (whose list order means nothing)
+    const pathParamNames = Object.keys(request.pathParams ?? {});
+    expect(pathParamNames, "path parameters").toEqual(
+      [...request.path.matchAll(/\{(\w+)\}/g)].map(([, name]) => name),
+    );
+    expect([...pathParamNames].sort(), "path parameters").toEqual(
+      [...operation.pathParameters].sort(),
     );
     const names = new Set([
       ...queryParams(request).map(([name]) => name),
