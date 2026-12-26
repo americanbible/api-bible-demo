@@ -1,9 +1,9 @@
 import { ReactNode } from "react";
+import { API_CACHE_SECONDS, API_MAX_AGE_SECONDS } from "@/utils/api";
 import {
   API_BASE_URL,
   ApiRequest,
   curlCommand,
-  queryParams,
   requestUrl,
   sdkSnippet,
 } from "@/utils/apiRequest";
@@ -11,12 +11,20 @@ import { codeColors } from "@/utils/codeColors";
 import { CodeLanguage, highlight } from "@/utils/highlight";
 import { CopyButton } from "./CopyButton";
 import { JsonView } from "./JsonView";
+import { EditableQuery, ParamsTable } from "./ParamsTable";
+import { QueryErrors } from "./QueryControl";
+import { QueryForm } from "./QueryForm";
 import { Tab, Tabs } from "./Tabs";
 
 type RequestPanelProps = {
   title: string;
   /** The request this page made. Pages that make no request leave it out. */
   request?: ApiRequest;
+  /**
+   * The query parameters readers can change, from `readQuery`. The controls show the
+   * values in `request.options`, which are the ones sent.
+   */
+  query?: EditableQuery;
   /** What the SDK returned for the request, shown in the Response tab */
   response?: unknown;
   /** How the request works, with links to the guides */
@@ -30,6 +38,7 @@ type RequestPanelProps = {
 export const RequestPanel = ({
   title,
   request,
+  query,
   response,
   children,
 }: RequestPanelProps) => {
@@ -49,7 +58,15 @@ export const RequestPanel = ({
         {request && (
           <>
             <RequestUrl request={request} />
-            <ParamsTable request={request} />
+            {query ? (
+              //A new key on each request resets the controls to the values sent
+              <QueryForm key={requestUrl(request)}>
+                <QueryErrors errors={query.errors} />
+                <ParamsTable request={request} query={query} />
+              </QueryForm>
+            ) : (
+              <ParamsTable request={request} />
+            )}
           </>
         )}
 
@@ -97,56 +114,6 @@ const RequestUrl = ({ request }: { request: ApiRequest }) => {
   );
 };
 
-/**
- * Every path and query parameter the request sent
- */
-const ParamsTable = ({ request }: { request: ApiRequest }) => {
-  const rows = [
-    ...Object.entries(request.pathParams ?? {}).map(([name, value]) => ({
-      name,
-      value,
-      isPath: true,
-    })),
-    ...queryParams(request).map(([name, value]) => ({
-      name,
-      value,
-      isPath: false,
-    })),
-  ];
-
-  if (rows.length === 0) {
-    return null;
-  }
-
-  return (
-    <table className="w-full text-[0.8125rem]">
-      <thead>
-        <tr className="text-left text-slate-400">
-          <th scope="col" className="pb-1.5 font-medium">
-            Parameter
-          </th>
-          <th scope="col" className="pb-1.5 font-medium">
-            Value
-          </th>
-        </tr>
-      </thead>
-      <tbody className="font-mono text-xs">
-        {rows.map(({ name, value, isPath }) => (
-          <tr key={name} className="border-t border-slate-800">
-            <td className="py-1.5 pr-4 align-top whitespace-nowrap">
-              <span className={isPath ? "text-blue-300" : ""}>{name}</span>
-              {isPath && (
-                <span className="ml-2 font-sans text-slate-400">path</span>
-              )}
-            </td>
-            <td className="py-1.5 break-all">{value}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-};
-
 type RequestExamplesProps = {
   request: ApiRequest;
   response?: unknown;
@@ -172,7 +139,14 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
     tabs.push({
       id: "response",
       label: "Response",
-      content: <JsonView value={response} />,
+      content: (
+        <>
+          <p className="px-5 pt-4 text-xs text-slate-400">
+            {`Responses are cached and refreshed about every ${API_CACHE_SECONDS / 3600} hours, so this one may not be fresh from the API. On a page that hasn't been viewed lately it can be older, but never more than ${API_MAX_AGE_SECONDS / 86400} days old.`}
+          </p>
+          <JsonView value={response} />
+        </>
+      ),
     });
   }
 
