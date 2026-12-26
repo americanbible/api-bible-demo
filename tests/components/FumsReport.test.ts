@@ -31,6 +31,9 @@ const render = (token: string | undefined) =>
     ),
   );
 
+const pageShow = (persisted: boolean) =>
+  new PageTransitionEvent("pageshow", { persisted });
+
 describe("FumsReport", () => {
   it("reports the token once when the page is shown, also in Strict Mode", () => {
     render("token-1");
@@ -77,6 +80,18 @@ describe("FumsReport", () => {
     expect(fums).toHaveBeenCalledTimes(2);
   });
 
+  it("reports only the current token on a restore after the Scripture changed", () => {
+    render("token-1");
+    render("token-2");
+    window.dispatchEvent(pageShow(true));
+
+    expect(fums.mock.calls).toEqual([
+      ["trackView", "token-1"],
+      ["trackView", "token-2"],
+      ["trackView", "token-2"],
+    ]);
+  });
+
   it("reports nothing more on a pageshow that isn't a restore", () => {
     render("token-1");
     window.dispatchEvent(pageShow(false));
@@ -93,6 +108,3 @@ describe("FumsReport", () => {
     expect(fums).toHaveBeenCalledTimes(1);
   });
 });
-
-const pageShow = (persisted: boolean) =>
-  new PageTransitionEvent("pageshow", { persisted });
