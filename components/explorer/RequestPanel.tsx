@@ -11,13 +11,20 @@ import { codeColors } from "@/utils/codeColors";
 import { CodeLanguage, highlight } from "@/utils/highlight";
 import { CopyButton } from "./CopyButton";
 import { JsonView } from "./JsonView";
-import { ParamsTable } from "./ParamsTable";
+import { EditableQuery, ParamsTable } from "./ParamsTable";
+import { QueryErrors } from "./QueryControl";
+import { QueryForm } from "./QueryForm";
 import { Tab, Tabs } from "./Tabs";
 
 type RequestPanelProps = {
   title: string;
   /** The request this page made. Pages that make no request leave it out. */
   request?: ApiRequest;
+  /**
+   * The query parameters readers can change, from `readQuery`. The controls show the
+   * values in `request.options`, which are the ones sent.
+   */
+  query?: EditableQuery;
   /** What the SDK returned for the request, shown in the Response tab */
   response?: unknown;
   /** How the request works, with links to the guides */
@@ -31,6 +38,7 @@ type RequestPanelProps = {
 export const RequestPanel = ({
   title,
   request,
+  query,
   response,
   children,
 }: RequestPanelProps) => {
@@ -50,7 +58,15 @@ export const RequestPanel = ({
         {request && (
           <>
             <RequestUrl request={request} />
-            <ParamsTable request={request} />
+            {query ? (
+              //A new key on each request resets the controls to the values sent
+              <QueryForm key={requestUrl(request)}>
+                <QueryErrors errors={query.errors} />
+                <ParamsTable request={request} query={query} />
+              </QueryForm>
+            ) : (
+              <ParamsTable request={request} />
+            )}
           </>
         )}
 
