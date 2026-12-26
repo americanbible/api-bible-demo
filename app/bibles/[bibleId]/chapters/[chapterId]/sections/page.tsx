@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -44,7 +45,7 @@ export default async function SectionsListPage(props: SectionsListPageProps) {
       <PageHeader
         title={`${reference} sections`}
         bible={bible}
-        details={[`${sections.length} sections`]}
+        details={[formatCount(sections.length, "section", "sections")]}
         breadcrumbs={[
           {
             title: reference,

@@ -13,6 +13,7 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
+import { formatCount, formatNumber, formatNumberRange } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 type SearchResultsPageProps = {
@@ -83,9 +84,9 @@ export async function SearchResultsPage({
 
   let summary = "No results";
   if (isVerseSearch) {
-    summary = `Results ${firstResult}–${lastResult} of ${total}`;
+    summary = `Results ${formatNumberRange(firstResult, lastResult)} of ${formatNumber(total)}`;
   } else if (passages.length > 0) {
-    summary = `${passages.length} ${passages.length === 1 ? "passage" : "passages"}`;
+    summary = formatCount(passages.length, "passage", "passages");
   }
 
   return (

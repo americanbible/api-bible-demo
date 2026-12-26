@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -36,7 +37,7 @@ export default async function BookPage(props: BookPageProps) {
       <PageHeader
         title={book.name}
         bible={bible}
-        details={[`${chapterCount} chapters`, book.id]}
+        details={[formatCount(chapterCount, "chapter", "chapters"), book.id]}
         breadcrumbs={[
           { title: "Books", href: `/bibles/${bibleId}/books` },
           { title: book.name },

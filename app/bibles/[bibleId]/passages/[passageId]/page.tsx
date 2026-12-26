@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -41,7 +42,8 @@ export default async function PassagePage(props: PassagePageProps) {
         title={reference}
         bible={bible}
         details={[
-          passage.verseCount !== undefined && `${passage.verseCount} verses`,
+          passage.verseCount !== undefined &&
+            formatCount(passage.verseCount, "verse", "verses"),
           passage.id,
         ]}
         breadcrumbs={[

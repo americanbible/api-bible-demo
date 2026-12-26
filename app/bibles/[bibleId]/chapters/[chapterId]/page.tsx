@@ -8,6 +8,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
 import { hasSections } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -44,7 +45,8 @@ export default async function ChapterPage(props: ChapterPageProps) {
         title={chapter.reference ?? chapter.id}
         bible={bible}
         details={[
-          chapter.verseCount !== undefined && `${chapter.verseCount} verses`,
+          chapter.verseCount !== undefined &&
+            formatCount(chapter.verseCount, "verse", "verses"),
           chapter.id,
         ]}
         breadcrumbs={[

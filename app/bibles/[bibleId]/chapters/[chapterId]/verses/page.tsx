@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -36,7 +37,7 @@ export default async function VersesListPage(props: VersesListPageProps) {
       <PageHeader
         title={`${reference} verses`}
         bible={bible}
-        details={[`${verses.length} verses`]}
+        details={[formatCount(verses.length, "verse", "verses")]}
         breadcrumbs={[
           {
             title: reference,

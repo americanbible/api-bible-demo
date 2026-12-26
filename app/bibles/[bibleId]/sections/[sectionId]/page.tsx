@@ -6,6 +6,7 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -41,7 +42,8 @@ export default async function SectionPage(props: SectionPageProps) {
         title={title}
         bible={bible}
         details={[
-          section.verseCount !== undefined && `${section.verseCount} verses`,
+          section.verseCount !== undefined &&
+            formatCount(section.verseCount, "verse", "verses"),
           section.id,
         ]}
         breadcrumbs={[
