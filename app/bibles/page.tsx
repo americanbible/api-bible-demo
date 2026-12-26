@@ -7,7 +7,10 @@ import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { demoBibles } from "@/utils/demoBibles";
 
-export const dynamic = "force-static";
+//Render on every request, like the other pages. A prerendered page would be served
+//once more at any age before it is rebuilt, but API.Bible's terms don't allow
+//showing a response older than 30 days.
+export const dynamic = "force-dynamic";
 
 /**
  * Bibles page of the application. Provides the list of Bibles this application has access to.

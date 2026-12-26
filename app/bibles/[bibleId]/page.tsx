@@ -8,8 +8,6 @@ import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
 import { getDemoBible } from "@/utils/getDemoBible";
 
-export const dynamic = "force-static";
-
 /**
  * Labels for a Bible's `type`, which the API sends in lowercase. A type not listed
  * here is shown as the API sent it.
