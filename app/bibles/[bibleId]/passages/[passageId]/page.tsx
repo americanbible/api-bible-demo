@@ -1,6 +1,7 @@
 import { PassageGetParams } from "@americanbible/api-bible-sdk";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { FumsReport } from "@/components/FumsReport";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
@@ -69,6 +70,8 @@ export default async function PassagePage(props: PassagePageProps) {
             footer={passage.copyright}
           >
             <ScriptureContent content={passage.content} />
+            {/* Report this view of the Scripture to FUMS, as API.Bible requires */}
+            <FumsReport token={response.meta?.fumsToken} />
           </ResultCard>
         }
         request={

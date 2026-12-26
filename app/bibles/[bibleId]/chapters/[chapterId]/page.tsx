@@ -1,6 +1,7 @@
 import { ChapterGetParams } from "@americanbible/api-bible-sdk";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { FumsReport } from "@/components/FumsReport";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
@@ -95,6 +96,8 @@ export default async function ChapterPage(props: ChapterPageProps) {
             footer={chapter.copyright}
           >
             <ScriptureContent content={chapter.content} />
+            {/* Report this view of the Scripture to FUMS, as API.Bible requires */}
+            <FumsReport token={response.meta?.fumsToken} />
           </ResultCard>
         }
         request={

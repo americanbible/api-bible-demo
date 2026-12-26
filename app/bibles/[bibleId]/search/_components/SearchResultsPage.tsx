@@ -7,6 +7,7 @@ import {
 import { notFound } from "next/navigation";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
+import { FumsReport } from "@/components/FumsReport";
 import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { Pager } from "@/components/Pager";
@@ -166,6 +167,8 @@ export async function SearchResultsPage({
                 emptyMessage="No results found."
               />
             )}
+            {/* Report this view of the Scripture to FUMS, as API.Bible requires */}
+            <FumsReport token={response.meta?.fumsToken} />
           </ResultCard>
         }
         request={

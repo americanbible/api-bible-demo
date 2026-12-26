@@ -47,6 +47,19 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
 
+#### Reporting Views to FUMS
+
+API.Bible requires web apps to report each view of Scripture to its [Fair Use Management System](https://docs.api.bible/resources/fair-use) (FUMS), so publishers know how their Bibles are read. Every response with Scripture content (verses, chapters, sections, passages and search) carries a token in `meta.fumsToken`, and the app sends that token from the browser each time the Scripture is shown:
+
+- The [root layout](./app/layout.tsx) loads API.Bible's FUMS script and the shim from the FUMS docs, which queues reports until the script has loaded. The script makes the anonymous device and session IDs itself. This demo has no logged-in users, so it sets no user ID.
+- Each page that shows Scripture renders one line, passing on the token from its response:
+
+```tsx
+<FumsReport token={response.meta?.fumsToken} />
+```
+
+[FumsReport](./components/FumsReport.tsx) calls `fums("trackView", token)` once each time the page is shown, including when the browser restores it from its back/forward cache. It runs in the browser, so a page served from a cache still reports every view. The details are in [fums.ts](./utils/fums.ts).
+
 #### Structure
 
 As mentioned earlier, the structure of this app is designed to mimic the API. Where an API endpoint exists, a page exists with details on the endpoint and the result of the API call. If you want more details on a specific page, you can search the [app](./app/) directory. We will also provide a quick guide below:
@@ -86,9 +99,23 @@ npm run dev
 
 5. (optional) For demo purposes, the list of Bibles shown in the live demo app has been limited to the ones listed in [demoBibles.ts](./utils/demoBibles.ts). That list is used by the [Bibles page](./app/bibles/page.tsx) (as its `ids` option), by [getDemoBible.ts](./utils/getDemoBible.ts) and by the [BibleLayout](./app/bibles/[bibleId]/layout.tsx), which turns away any other Bible. To see every Bible you have access to, remove the `ids` option and the layout, and fetch each page's Bible with `client.bibles.get` instead of `getDemoBible`.
 
+#### Checks
+
+These need no API key and make no calls to the API. CI runs the first three on every pull request. Vitest needs Node 22.12+, 24 or 26+ (CI uses Node 22).
+
+`npm run build` also typechecks the tests and `vitest.config.mts`, so a type error in a test fails the build.
+
+```sh
+npm run lint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest, once
+npm run test:watch  # Vitest, rerunning on each change
+```
+
+Unit tests live in [tests](./tests/), at the same path as the file they test: [utils/apiRequest.ts](./utils/apiRequest.ts) is tested by [tests/utils/apiRequest.test.ts](./tests/utils/apiRequest.test.ts). Add a test as `tests/<path>/<name>.test.ts`; the settings are in [vitest.config.mts](./vitest.config.mts).
+
 ### Future Updates
 
 This application is still a work in progress. In the near future we hope to provide the following features:
 
-1. [FUMS](https://docs.api.bible/resources/fair-use) integration
-2. Audio Bible support
+1. Audio Bible support
