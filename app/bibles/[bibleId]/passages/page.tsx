@@ -29,11 +29,7 @@ export default async function PassagesPage(props: PassagesPageProps) {
       <PageHeader
         title="Find a passage"
         bible={bible}
-        breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
-          { title: "Passages" },
-        ]}
+        breadcrumbs={[{ title: "Passages" }]}
       />
 
       <ExplorerLayout

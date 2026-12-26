@@ -1,9 +1,11 @@
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -35,14 +37,19 @@ export default async function BookSectionsListPage(
   return (
     <>
       <PageHeader
-        title={`${book.name} sections`}
+        title={
+          <>
+            <BibleLanguage bible={bible}>{book.name}</BibleLanguage> sections
+          </>
+        }
         bible={bible}
-        details={[`${sections.length} sections`]}
+        details={[formatCount(sections.length, "section", "sections")]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           { title: "Books", href: `/bibles/${bibleId}/books` },
-          { title: book.name, href: `/bibles/${bibleId}/books/${bookId}` },
+          {
+            title: <BibleLanguage bible={bible}>{book.name}</BibleLanguage>,
+            href: `/bibles/${bibleId}/books/${bookId}`,
+          },
           { title: "Sections" },
         ]}
       />
@@ -52,7 +59,11 @@ export default async function BookSectionsListPage(
           <ResultCard>
             <ResultList
               items={sections.map((section) => ({
-                title: <span className="font-semibold">{section.title}</span>,
+                title: (
+                  <BibleLanguage bible={bible} className="font-semibold">
+                    {section.title}
+                  </BibleLanguage>
+                ),
                 href: `/bibles/${bibleId}/sections/${section.id}`,
                 info: `${section.id} · ${section.firstVerseId} – ${section.lastVerseId}`,
               }))}

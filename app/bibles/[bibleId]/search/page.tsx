@@ -39,11 +39,7 @@ export default async function SearchPage(props: SearchPageProps) {
       <PageHeader
         title="Search"
         bible={bible}
-        breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
-          { title: "Search" },
-        ]}
+        breadcrumbs={[{ title: "Search" }]}
       />
 
       <ExplorerLayout

@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
 import { demoBibles } from "@/utils/demoBibles";
+import { formatCount } from "@/utils/format";
 
 export const dynamic = "force-static";
 
@@ -25,7 +26,7 @@ export default async function BiblesPage() {
     <>
       <PageHeader
         title="Available Bibles"
-        details={[`${bibles.length} Bibles`]}
+        details={[formatCount(bibles.length, "Bible", "Bibles")]}
         breadcrumbs={[{ title: "Bibles" }]}
       />
 

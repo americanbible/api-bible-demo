@@ -1,10 +1,12 @@
 import { NotFoundError } from "@americanbible/api-bible-sdk";
+import { BibleLanguage } from "@/components/BibleLanguage";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
+import { formatCount } from "@/utils/format";
 import { getDemoBible } from "@/utils/getDemoBible";
 
 export const dynamic = "force-static";
@@ -37,17 +39,20 @@ export default async function SectionsListPage(props: SectionsListPageProps) {
       throw error;
     });
   const sections = response?.data ?? [];
-  const reference = chapter.reference ?? chapter.id;
+  //The reference is in the Bible's language. The ID shown when there is none is not.
+  const reference = chapter.reference ? (
+    <BibleLanguage bible={bible}>{chapter.reference}</BibleLanguage>
+  ) : (
+    chapter.id
+  );
 
   return (
     <>
       <PageHeader
-        title={`${reference} sections`}
+        title={<>{reference} sections</>}
         bible={bible}
-        details={[`${sections.length} sections`]}
+        details={[formatCount(sections.length, "section", "sections")]}
         breadcrumbs={[
-          { title: "Bibles", href: "/bibles" },
-          { title: bible.name, href: `/bibles/${bibleId}` },
           {
             title: reference,
             href: `/bibles/${bibleId}/chapters/${chapterId}`,
@@ -61,7 +66,11 @@ export default async function SectionsListPage(props: SectionsListPageProps) {
           <ResultCard>
             <ResultList
               items={sections.map((section) => ({
-                title: <span className="font-semibold">{section.title}</span>,
+                title: (
+                  <BibleLanguage bible={bible} className="font-semibold">
+                    {section.title}
+                  </BibleLanguage>
+                ),
                 href: `/bibles/${bibleId}/sections/${section.id}`,
                 info: `${section.id} · ${section.firstVerseId} – ${section.lastVerseId}`,
               }))}
