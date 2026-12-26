@@ -6,7 +6,13 @@ import {
   ServerError,
 } from "@americanbible/api-bible-sdk";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { API_CACHE_SECONDS, client, orNotFound } from "@/utils/api";
+import {
+  API_CACHE_SECONDS,
+  API_MAX_AGE_SECONDS,
+  client,
+  isOlderThan,
+  orNotFound,
+} from "@/utils/api";
 
 //`notFound()` from Next.js only works while a page renders, so it is replaced with
 //one that throws an error the tests can recognize
@@ -66,11 +72,14 @@ describe("client", () => {
   };
 
   const json =
-    (body: unknown, status = 200) =>
+    (body: unknown, status = 200, date = new Date()) =>
     () =>
       new Response(JSON.stringify(body), {
         status,
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          date: date.toUTCString(),
+        },
       });
 
   it("asks Next.js to keep each response for API_CACHE_SECONDS", async () => {
@@ -101,10 +110,46 @@ describe("client", () => {
     expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
+  //Next.js can serve a cached response of any age once more while it refreshes it
+  it("fetches past the cache when the cached response is too old", async () => {
+    const old = new Date(Date.now() - (API_MAX_AGE_SECONDS + 60) * 1000);
+    const fetch = vi
+      .fn<typeof globalThis.fetch>()
+      .mockImplementationOnce(async () => json(chapter, 200, old)())
+      .mockImplementationOnce(async () => json(chapter)());
+    vi.stubGlobal("fetch", fetch);
+    await client.chapters.get("de4e12af7f28f599-02", "GEN.1");
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    const [input, init] = fetch.mock.calls[1];
+    expect(new URL(String(input)).pathname).toBe(
+      "/v1/bibles/de4e12af7f28f599-02/chapters/GEN.1",
+    );
+    expect(init?.cache).toBe("no-store");
+    expect(init?.next).toBeUndefined();
+    expect(new Headers(init?.headers).get("api-key")).toBe("test-api-key");
+  });
+
   it("still rejects with NotFoundError when the API answers 404", async () => {
     stubFetch(json({ statusCode: 404, error: "Not Found" }, 404));
     await expect(
       client.chapters.get("de4e12af7f28f599-02", "GEN.999"),
     ).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("isOlderThan", () => {
+  const sentAt = (date?: string) =>
+    new Response(null, { headers: date ? { date } : {} });
+  const now = Date.parse("Sat, 26 Dec 2026 12:00:00 GMT");
+
+  it("compares the Date header with now", () => {
+    const response = sentAt("Sat, 26 Dec 2026 11:00:00 GMT");
+    expect(isOlderThan(response, 60 * 60 - 1, now)).toBe(true);
+    expect(isOlderThan(response, 60 * 60, now)).toBe(false);
+  });
+
+  it("counts a response without a Date header as new", () => {
+    expect(isOlderThan(sentAt(), 0, now)).toBe(false);
   });
 });
