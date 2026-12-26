@@ -6,7 +6,7 @@ frontend:
         - npm ci
     build:
       commands:
-        - env | grep -e API_BIBLE_API_KEY >> ./.env.production
+        - env | grep -e API_BIBLE_API_KEY -e SHOW_ALL_BIBLES >> ./.env.production
         - npm run build
   artifacts:
     baseDirectory: .next

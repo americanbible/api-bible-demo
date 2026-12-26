@@ -1,10 +1,11 @@
+import { NotFoundError } from "@americanbible/api-bible-sdk";
 import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client, orNotFound } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
 
@@ -22,15 +23,20 @@ export default async function BookSectionsListPage(
 ) {
   const { bibleId, bookId } = await props.params;
 
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
   //Fetch a single book from the `/bibles/{bibleId}/books/{bookId}` endpoint
   const { data: book } = await orNotFound(client.books.get(bibleId, bookId));
-  //Fetch full list of sections for the given book from the `/bibles/{bibleId}/books/{bookId}/sections` endpoint
-  const response = await orNotFound(
-    client.sections.listForBook(bibleId, bookId),
-  );
-  const sections = response.data;
+  //Fetch full list of sections for the given book from the `/bibles/{bibleId}/books/{bookId}/sections` endpoint.
+  //It answers 404 for a book without sections, which this page shows as an empty list.
+  //The book request above has already failed if the book itself doesn't exist.
+  const response = await client.sections
+    .listForBook(bibleId, bookId)
+    .catch((error) => {
+      if (error instanceof NotFoundError) return undefined;
+      throw error;
+    });
+  const sections = response?.data ?? [];
 
   return (
     <>
@@ -51,6 +57,7 @@ export default async function BookSectionsListPage(
         result={
           <ResultCard>
             <ResultList
+              emptyMessage="This Bible has no sections for this book."
               items={sections.map((section) => ({
                 title: <span className="font-semibold">{section.title}</span>,
                 href: `/bibles/${bibleId}/sections/${section.id}`,
@@ -67,6 +74,7 @@ export default async function BookSectionsListPage(
               path: "/bibles/{bibleId}/books/{bookId}/sections",
               pathParams: { bibleId, bookId },
             }}
+            //Left out when the book has no sections and the API answered 404
             response={response}
           >
             <p>
@@ -78,6 +86,10 @@ export default async function BookSectionsListPage(
                 Sections Guide
               </a>
               .
+            </p>
+            <p>
+              A book without sections answers with a <code>404</code> error, so
+              this page shows an empty list when it gets one.
             </p>
             <p>
               Tip: Not every Bible has sections. The <code>/books</code>{" "}

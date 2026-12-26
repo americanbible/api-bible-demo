@@ -7,8 +7,8 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
-import { hasSections } from "@/utils/demoBibles";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { mayHaveSections } from "@/utils/demoBibles";
+import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
 
@@ -24,8 +24,8 @@ type ChapterPageProps = {
 export default async function ChapterPage(props: ChapterPageProps) {
   const { bibleId, chapterId } = await props.params;
 
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
   //Fetch a single chapter from the `/bibles/{bibleId}/chapters/{chapterId}` endpoint
   const options: ChapterGetParams = {
     contentType: "html",
@@ -59,8 +59,8 @@ export default async function ChapterPage(props: ChapterPageProps) {
               title="Verses"
               href={`/bibles/${bibleId}/chapters/${chapterId}/verses`}
             />
-            {/* Only link to sections for Bibles that include them */}
-            {hasSections(bibleId) && (
+            {/* Not every Bible has sections. The sections page says so for one that isn't a demo Bible. */}
+            {mayHaveSections(bibleId) && (
               <LinkButton
                 title="Sections"
                 href={`/bibles/${bibleId}/chapters/${chapterId}/sections`}

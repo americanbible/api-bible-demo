@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { ResultList } from "@/components/ResultList";
 import { client } from "@/utils/api";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
 
@@ -21,8 +21,8 @@ type BooksListPageProps = {
 export default async function BooksListPage(props: BooksListPageProps) {
   const { bibleId } = await props.params;
 
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
   //Fetch full list of books for the given Bible from the `/bibles/{bibleId}/books` endpoint
   const options: BookListParams = { includeChapters: true };
   const response = await client.books.list(bibleId, options);

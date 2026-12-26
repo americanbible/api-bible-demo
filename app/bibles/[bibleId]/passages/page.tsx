@@ -2,7 +2,7 @@ import { ExplorerLayout } from "@/components/explorer/ExplorerLayout";
 import { RequestPanel } from "@/components/explorer/RequestPanel";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
-import { getDemoBible } from "@/utils/getDemoBible";
+import { getBible } from "@/utils/getBible";
 import { PassageInput } from "./_components/PassageInput";
 
 export const dynamic = "force-static";
@@ -21,8 +21,8 @@ type PassagesPageProps = {
 export default async function PassagesPage(props: PassagesPageProps) {
   const { bibleId } = await props.params;
 
-  //Get this bible from the demo bibles, fetched once from the `/bibles` endpoint
-  const bible = await getDemoBible(bibleId);
+  //Get this bible's details, fetched once per server from the `/bibles` endpoint
+  const bible = await getBible(bibleId);
 
   return (
     <>

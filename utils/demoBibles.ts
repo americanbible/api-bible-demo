@@ -1,12 +1,17 @@
+const showAllBibles = process.env.SHOW_ALL_BIBLES || "false";
+if (showAllBibles !== "true" && showAllBibles !== "false") {
+  throw new Error(
+    `SHOW_ALL_BIBLES must be "true" or "false", but it is "${showAllBibles}"`,
+  );
+}
+
 /**
  * List of Bibles this demo app will have access to, which
  * has been minimized to reduce the number of API calls made by this app.
  *
  * `hasSections` marks the Bibles that include section headings in every book.
- * Pages only link to sections for these Bibles, since the sections endpoints
- * return a 404 for books without them.
  */
-export const demoBibles: { id: string; hasSections: boolean }[] = [
+const demoBibles: { id: string; hasSections: boolean }[] = [
   { id: "de4e12af7f28f599-01", hasSections: false },
   { id: "179568874c45066f-01", hasSections: false },
   { id: "9879dbb7cfe39e4d-01", hasSections: false },
@@ -21,7 +26,16 @@ export const demoBibles: { id: string; hasSections: boolean }[] = [
 ];
 
 /**
- * Whether the given demo Bible includes section headings
+ * The demo Bibles' IDs, which pages send as the `ids` option of the `/bibles` endpoint.
+ * Setting the `SHOW_ALL_BIBLES` environment variable to `true` leaves it undefined, and
+ * the endpoint then returns every Bible the API key can access.
  */
-export const hasSections = (bibleId: string) =>
-  demoBibles.some((bible) => bible.id === bibleId && bible.hasSections);
+export const demoBibleIds: string[] | undefined =
+  showAllBibles === "true" ? undefined : demoBibles.map(({ id }) => id);
+
+/**
+ * Whether to link to the given Bible's sections. Only the demo Bibles are known not to
+ * have them, so any other Bible is linked, and its sections pages say when it has none.
+ */
+export const mayHaveSections = (bibleId: string) =>
+  demoBibles.find(({ id }) => id === bibleId)?.hasSections ?? true;
