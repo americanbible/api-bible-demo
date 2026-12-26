@@ -6,6 +6,7 @@ import { LinkButton } from "@/components/LinkButton";
 import { PageHeader } from "@/components/PageHeader";
 import { ResultCard } from "@/components/ResultCard";
 import { client, orNotFound } from "@/utils/api";
+import { mayHaveSections } from "@/utils/demoBibles";
 import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
@@ -48,11 +49,13 @@ export default async function BookPage(props: BookPageProps) {
               title="Chapters"
               href={`/bibles/${bibleId}/books/${bookId}/chapters`}
             />
-            {/* Not every Bible has sections. The sections page says so when this one doesn't. */}
-            <LinkButton
-              title="Sections"
-              href={`/bibles/${bibleId}/books/${bookId}/sections`}
-            />
+            {/* Not every Bible has sections. The sections page says so for one that isn't a demo Bible. */}
+            {mayHaveSections(bibleId) && (
+              <LinkButton
+                title="Sections"
+                href={`/bibles/${bibleId}/books/${bookId}/sections`}
+              />
+            )}
           </>
         }
       />

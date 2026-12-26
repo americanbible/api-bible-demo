@@ -7,6 +7,7 @@ import { Pager } from "@/components/Pager";
 import { ResultCard } from "@/components/ResultCard";
 import { ScriptureContent } from "@/components/ScriptureContent";
 import { client, orNotFound } from "@/utils/api";
+import { mayHaveSections } from "@/utils/demoBibles";
 import { getBible } from "@/utils/getBible";
 
 export const dynamic = "force-static";
@@ -58,11 +59,13 @@ export default async function ChapterPage(props: ChapterPageProps) {
               title="Verses"
               href={`/bibles/${bibleId}/chapters/${chapterId}/verses`}
             />
-            {/* Not every Bible has sections. The sections page says so when this one doesn't. */}
-            <LinkButton
-              title="Sections"
-              href={`/bibles/${bibleId}/chapters/${chapterId}/sections`}
-            />
+            {/* Not every Bible has sections. The sections page says so for one that isn't a demo Bible. */}
+            {mayHaveSections(bibleId) && (
+              <LinkButton
+                title="Sections"
+                href={`/bibles/${bibleId}/chapters/${chapterId}/sections`}
+              />
+            )}
             <Pager
               previous={
                 chapter.previous && {

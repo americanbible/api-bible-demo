@@ -84,6 +84,8 @@ npm run dev
 
 4. Your application should now be running on `localhost:3000`
 
+5. (optional) The app lists only the Bibles the live demo shows, which are in [demoBibles.ts](./utils/demoBibles.ts). To list every Bible your API key can access, set `SHOW_ALL_BIBLES=true` in `.env`. Restart the dev server after changing it, or rebuild and restart a production build. [getBible.ts](./utils/getBible.ts) decides which Bibles exist, so any other Bible ID shows the 404 page in both modes.
+
 ### Future Updates
 
 This application is still a work in progress. In the near future we hope to provide the following features:
