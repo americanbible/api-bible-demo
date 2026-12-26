@@ -1,0 +1,196 @@
+{
+  "source": "https://rest.api.bible/v1/swagger.json",
+  "version": "1.6.3",
+  "operations": {
+    "GET /bibles": {
+      "pathParameters": [],
+      "queryParameters": [
+        "language",
+        "abbreviation",
+        "name",
+        "ids",
+        "include-full-details",
+        "features"
+      ]
+    },
+    "GET /bibles/{bibleId}": {
+      "pathParameters": [
+        "bibleId"
+      ],
+      "queryParameters": []
+    },
+    "GET /bibles/{bibleId}/books": {
+      "pathParameters": [
+        "bibleId"
+      ],
+      "queryParameters": [
+        "include-chapters",
+        "include-chapters-and-sections"
+      ]
+    },
+    "GET /bibles/{bibleId}/books/{bookId}": {
+      "pathParameters": [
+        "bibleId",
+        "bookId"
+      ],
+      "queryParameters": [
+        "include-chapters"
+      ]
+    },
+    "GET /bibles/{bibleId}/books/{bookId}/chapters": {
+      "pathParameters": [
+        "bibleId",
+        "bookId"
+      ],
+      "queryParameters": []
+    },
+    "GET /bibles/{bibleId}/chapters/{chapterId}": {
+      "pathParameters": [
+        "bibleId",
+        "chapterId"
+      ],
+      "queryParameters": [
+        "content-type",
+        "include-notes",
+        "include-titles",
+        "include-chapter-numbers",
+        "include-verse-numbers",
+        "include-verse-spans",
+        "parallels"
+      ]
+    },
+    "GET /bibles/{bibleId}/passages/{passageId}": {
+      "pathParameters": [
+        "bibleId",
+        "passageId"
+      ],
+      "queryParameters": [
+        "content-type",
+        "include-notes",
+        "include-titles",
+        "include-chapter-numbers",
+        "include-verse-numbers",
+        "include-verse-spans",
+        "parallels",
+        "use-org-id"
+      ]
+    },
+    "GET /bibles/{bibleId}/books/{bookId}/sections": {
+      "pathParameters": [
+        "bibleId",
+        "bookId"
+      ],
+      "queryParameters": []
+    },
+    "GET /bibles/{bibleId}/chapters/{chapterId}/sections": {
+      "pathParameters": [
+        "bibleId",
+        "chapterId"
+      ],
+      "queryParameters": []
+    },
+    "GET /bibles/{bibleId}/sections/{sectionId}": {
+      "pathParameters": [
+        "bibleId",
+        "sectionId"
+      ],
+      "queryParameters": [
+        "content-type",
+        "include-notes",
+        "include-titles",
+        "include-chapter-numbers",
+        "include-verse-numbers",
+        "include-verse-spans",
+        "parallels"
+      ]
+    },
+    "GET /bibles/{bibleId}/chapters/{chapterId}/verses": {
+      "pathParameters": [
+        "bibleId",
+        "chapterId"
+      ],
+      "queryParameters": []
+    },
+    "GET /bibles/{bibleId}/verses/{verseId}": {
+      "pathParameters": [
+        "bibleId",
+        "verseId"
+      ],
+      "queryParameters": [
+        "content-type",
+        "include-notes",
+        "include-titles",
+        "include-chapter-numbers",
+        "include-verse-numbers",
+        "include-verse-spans",
+        "parallels",
+        "use-org-id"
+      ]
+    },
+    "GET /bibles/{bibleId}/search": {
+      "pathParameters": [
+        "bibleId"
+      ],
+      "queryParameters": [
+        "query",
+        "limit",
+        "offset",
+        "sort",
+        "range",
+        "fuzziness"
+      ]
+    },
+    "GET /audio-bibles": {
+      "pathParameters": [],
+      "queryParameters": [
+        "language",
+        "abbreviation",
+        "name",
+        "ids",
+        "bibleId",
+        "include-full-details",
+        "features"
+      ]
+    },
+    "GET /audio-bibles/{bibleId}": {
+      "pathParameters": [
+        "bibleId"
+      ],
+      "queryParameters": []
+    },
+    "GET /audio-bibles/{bibleId}/books": {
+      "pathParameters": [
+        "bibleId"
+      ],
+      "queryParameters": [
+        "include-chapters",
+        "include-chapters-and-sections"
+      ]
+    },
+    "GET /audio-bibles/{bibleId}/books/{bookId}": {
+      "pathParameters": [
+        "bibleId",
+        "bookId"
+      ],
+      "queryParameters": [
+        "include-chapters"
+      ]
+    },
+    "GET /audio-bibles/{bibleId}/books/{bookId}/chapters": {
+      "pathParameters": [
+        "bibleId",
+        "bookId"
+      ],
+      "queryParameters": []
+    },
+    "GET /audio-bibles/{bibleId}/chapters/{chapterId}": {
+      "pathParameters": [
+        "bibleId",
+        "chapterId"
+      ],
+      "queryParameters": [
+        "include-timecodes"
+      ]
+    }
+  }
+}
