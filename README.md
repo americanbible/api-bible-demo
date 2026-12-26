@@ -58,6 +58,21 @@ const response = await client.chapters.get(bibleId, chapterId, options);
 
 [apiRequest.ts](./utils/apiRequest.ts) turns that description into the URL, curl command and SDK code, naming query parameters the way the SDK does (`includeTitles` becomes `include-titles`). The panel and the layout around it are in [components/explorer](./components/explorer/).
 
+#### Changing a Request's Parameters
+
+On the chapter and search pages, readers can change the request's query parameters in the panel's parameter table and send it again. The values go in the page's URL under the API's names for them, so `/bibles/{bibleId}/chapters/JHN.3?content-type=text&include-notes=false` is a link to that request. The page reads them with `readQuery` and spreads them over its own choices:
+
+```tsx
+const query = readQuery(contentParamSpec, await props.searchParams);
+const options: ChapterGetParams = {
+  contentType: "html",
+  includeTitles: true,
+  ...query.options,
+};
+```
+
+and passes `query={query}` to the `RequestPanel`, whose controls then show the options sent. [apiParams.ts](./utils/apiParams.ts) lists each endpoint's parameters with the types, choices and ranges the API reference gives them, and [readQuery.ts](./utils/readQuery.ts) checks each value against them: one the API wouldn't accept isn't sent, and the panel says why.
+
 #### Structure
 
 As mentioned earlier, the structure of this app is designed to mimic the API. Where an API endpoint exists, a page exists with details on the endpoint and the result of the API call. If you want more details on a specific page, you can search the [app](./app/) directory. We will also provide a quick guide below:
