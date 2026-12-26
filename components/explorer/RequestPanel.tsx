@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { API_CACHE_SECONDS, API_MAX_AGE_SECONDS } from "@/utils/api";
 import {
   API_BASE_URL,
   ApiRequest,
@@ -174,10 +175,8 @@ const RequestExamples = ({ request, response }: RequestExamplesProps) => {
       label: "Response",
       content: (
         <>
-          {/* utils/api.ts keeps each successful response for API_CACHE_SECONDS */}
           <p className="px-5 pt-4 text-xs text-slate-400">
-            Responses are cached for up to a day, so this one may not be fresh
-            from the API.
+            {`Responses are cached and refreshed about every ${API_CACHE_SECONDS / 3600} hours, so this one may not be fresh from the API. On a page that hasn't been viewed lately it can be older, but never more than ${API_MAX_AGE_SECONDS / 86400} days old.`}
           </p>
           <JsonView value={response} />
         </>

@@ -25,15 +25,14 @@ Caching requests also allows this app to throttle the number of API calls it mak
 
 #### Caching
 
-Pages render on every request, but the API isn't called on every request. The client in [api.ts](./utils/api.ts) asks Next.js to keep each successful response in its [data cache](https://nextjs.org/docs/app/guides/caching) for a day (`API_CACHE_SECONDS`), so repeat views of a page are served from the cache.
+Pages render on every request, but the API isn't called on every request. The client in [api.ts](./utils/api.ts) asks Next.js to keep each successful response in its [data cache](https://nextjs.org/docs/app/guides/caching), so repeat views of a page are served from the cache.
 
+- **How fresh:** Next.js refreshes a cached response about once every `API_CACHE_SECONDS` (a day). When a view finds a response older than that, it is shown once more while a new one is fetched in the background, so the first view of a page nobody has opened in a while can show an older response. A response older than `API_MAX_AGE_SECONDS` (30 days, from API.Bible's [terms](https://api.bible/terms-and-conditions)) is never shown: the client fetches it again instead.
 - **What is cached:** successful (200) responses, keyed by URL and request headers. The headers include the API key, so each key has its own entries.
 - **What isn't:** errors such as 404, 401, 429 and 5xx. A page for an unknown ID calls the API each time it is viewed.
-- **Where:** in memory and in `.next/cache/fetch-cache`. On serverless hosting each instance has its own, short-lived copy. On a long-running `next start` the folder grows until the next deploy.
+- **Where:** in memory and in `.next/cache/fetch-cache` (`.next/dev/cache/fetch-cache` under `next dev`). On serverless hosting each instance has its own, short-lived copy. On a long-running `next start` the folder grows until the next deploy.
 - **Size:** Next.js doesn't cache a response over 2 MB. It is still shown; it is just fetched again on each view.
-- **Clearing it:** delete `.next/cache` or redeploy.
-
-The [Bibles page](./app/bibles/page.tsx) is the one exception: it is prerendered at build time and rebuilt at most once a day.
+- **Clearing it:** stop the server, delete the `fetch-cache` folder and start the server again. Deleting the folder alone isn't enough, because a running server keeps its own copy in memory. A redeploy also clears it.
 
 #### How Each Page Shows Its Request
 
